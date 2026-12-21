@@ -224,6 +224,25 @@
       .energy-fill { height:100%; border-radius:999px; background:linear-gradient(90deg,#e8a83c,#f2c531); transition:width .3s; }
       .energy-fill.low { background:linear-gradient(90deg,#d94a2b,#e87a3c); }
       .energy-num { font-size:.78rem; font-weight:900; font-variant-numeric:tabular-nums; white-space:nowrap; }
+      /* 暫停按鈕（體力條旁）：固定寬度，暫停／繼續切換時狀態列不跳動 */
+      .pause-btn { display:inline-flex; align-items:center; justify-content:center; gap:.22rem; width:4.35rem; min-height:2rem; padding:.3rem .45rem; border-radius:999px; background:var(--surface2); color:var(--text); font-size:.8rem; font-weight:900; line-height:1; white-space:nowrap; box-shadow:inset 0 0 0 1px var(--border); cursor:pointer; }
+      .pause-btn:active { transform:scale(.95); }
+      .pause-btn[aria-pressed="true"] { background:var(--gold); color:#7a4a00; box-shadow:inset 0 0 0 1px rgba(122,74,0,.35), 0 1px 4px rgba(0,0,0,.18); }
+      @media (max-width:39.99rem){
+        .status-bar { gap:.35rem .55rem; }
+        .status-date { gap:.32rem; }
+        .status-date .season-day { font-size:1.05rem; }
+        .status-date .clock { font-size:.85rem; }
+        .status-exp { width:4.9rem; }
+        .status-energy { gap:.3rem; }
+        .energy-track { width:2.55rem; }
+        .pause-btn { width:4.05rem; }
+      }
+      @media (max-width:23.75rem){
+        .status-exp { width:4.25rem; }
+        .energy-track { width:2rem; }
+        .pause-btn { width:3.85rem; }
+      }
       /* 果園／地窖 */
       .farm-panel { margin-top:.5rem; min-height:0; flex:1; display:flex; flex-direction:column; border-radius:1rem; padding:.55rem; box-shadow:inset 0 2px 10px rgba(0,0,0,.16); }
       .orchard-panel { background:linear-gradient(180deg,#6fae52,#578c40); }
@@ -1554,7 +1573,7 @@ function io() {
 function ho() {
   let e = Mf();
   e.cabbage = 8, e.carrot = 4, e.peach = 1, e.mushroom = 1;
-  let t = { version: 10, orchard: Array.from({ length: 25 }, () => emptyOrchardSlot()), cellarBeds: Array.from({ length: 20 }, () => emptyCellarSlot()), cellarHumidity: 65, skills: { farm: 0, fish: 0, explore: 0, craft: 0, cook: 0, ranch: 0 }, codexMilestones: [], cropBadges: [], villagers: {}, giftDays: {}, festival: null, zones: { wild: "meadow", fish: "pond" }, farmName: "我的田", coins: 120, level: 1, exp: 0, energy: 100, day: 1, minute: 420, weather: "sunny", unlocked: 9, plots: Array.from({ length: 100 }, () => ({ state: "tilled", crop: null, progress: 0, watered: false, variant: "normal" })), seeds: e, produce: {}, dishes: {}, fish: {}, baits: Object.fromEntries(st.map((a) => [a, a === "worm" ? 3 : 0])), woods: Object.fromEntries(Je.map((a) => [a, 0])), stones: Object.fromEntries(We.map((a) => [a, 0])), misc: Object.fromEntries(miscIds.map((a) => [a, 0])), crafted: {}, loot: {}, tools: { axe: io(), pick: io(), rod: io(), pot: io() }, warehouseCrafts: 0, animals: [], animalProducts: {}, nextAnimalUid: 1, proficiency: Mf(), codexCrops: {}, codexDishes: {}, codexFish: {}, codexWoods: [], codexStones: [], codexBaits: ["worm"], codexMisc: [], codexCrafted: [], codexLoot: [], codexTools: { axe: [0], pick: [0], rod: [0], pot: [0] }, codexAnimals: [], codexProducts: [], upgrades: { growth: 0, price: 0, luck: 0, energy: 0, helper: 0, exp: 0, fishing: 0, gather: 0, warehouse: 0, barn: 0, explore: 0, craft: 0, cook: 0 }, market: wh(), orders: [], orderSeasonKey: -1, questIndex: 0, storyIndex: 0, storyBase: 0, storyBaseFor: -1, stats: { planted: 0, watered: 0, harvested: 0, soldCoins: 0, ordersDone: 0, earned: 0, cooked: 0, specials: 0, fishCaught: 0, gathered: 0, crafted: 0, animalsBought: 0, productsCollected: 0, animalCare: 0, storyDone: 0, lootFound: 0, craftedItems: 0, orchardHarvested: 0, cellarHarvested: 0 }, lastSavedAt: Date.now() };
+  let t = { version: 10, paused: false, orchard: Array.from({ length: 25 }, () => emptyOrchardSlot()), cellarBeds: Array.from({ length: 20 }, () => emptyCellarSlot()), cellarHumidity: 65, skills: { farm: 0, fish: 0, explore: 0, craft: 0, cook: 0, ranch: 0 }, codexMilestones: [], cropBadges: [], villagers: {}, giftDays: {}, festival: null, zones: { wild: "meadow", fish: "pond" }, farmName: "我的田", coins: 120, level: 1, exp: 0, energy: 100, day: 1, minute: 420, weather: "sunny", unlocked: 9, plots: Array.from({ length: 100 }, () => ({ state: "tilled", crop: null, progress: 0, watered: false, variant: "normal" })), seeds: e, produce: {}, dishes: {}, fish: {}, baits: Object.fromEntries(st.map((a) => [a, a === "worm" ? 3 : 0])), woods: Object.fromEntries(Je.map((a) => [a, 0])), stones: Object.fromEntries(We.map((a) => [a, 0])), misc: Object.fromEntries(miscIds.map((a) => [a, 0])), crafted: {}, loot: {}, tools: { axe: io(), pick: io(), rod: io(), pot: io() }, warehouseCrafts: 0, animals: [], animalProducts: {}, nextAnimalUid: 1, proficiency: Mf(), codexCrops: {}, codexDishes: {}, codexFish: {}, codexWoods: [], codexStones: [], codexBaits: ["worm"], codexMisc: [], codexCrafted: [], codexLoot: [], codexTools: { axe: [0], pick: [0], rod: [0], pot: [0] }, codexAnimals: [], codexProducts: [], upgrades: { growth: 0, price: 0, luck: 0, energy: 0, helper: 0, exp: 0, fishing: 0, gather: 0, warehouse: 0, barn: 0, explore: 0, craft: 0, cook: 0 }, market: wh(), orders: [], orderSeasonKey: -1, questIndex: 0, storyIndex: 0, storyBase: 0, storyBaseFor: -1, stats: { planted: 0, watered: 0, harvested: 0, soldCoins: 0, ordersDone: 0, earned: 0, cooked: 0, specials: 0, fishCaught: 0, gathered: 0, crafted: 0, animalsBought: 0, productsCollected: 0, animalCare: 0, storyDone: 0, lootFound: 0, craftedItems: 0, orchardHarvested: 0, cellarHarvested: 0 }, lastSavedAt: Date.now() };
   ensureFestival(t);
   ensureOrderBoard(t); return t;
 }
@@ -1585,6 +1604,7 @@ function Uf(e) {
   for (let h of ["coins", "level", "exp", "energy", "day", "minute", "questIndex", "storyIndex", "storyBase", "storyBaseFor", "lastSavedAt", "warehouseCrafts"])
     if (typeof t[h] === "number" && Number.isFinite(t[h]))
       a[h] = t[h];
+  a.paused = t.paused === true;
   if (typeof t.weather === "string" && ["sunny", "cloudy", "rain", "snow"].includes(t.weather))
     a.weather = t.weather;
   a.unlocked = Math.min(100, Math.max(9, typeof t.unlocked === "number" ? t.unlocked : 9)), a.plots = Array.from({ length: 100 }, (h, A) => {
@@ -2687,11 +2707,55 @@ function ZzoneDrops({ game: e, kind }) {
   ] });
 }
 function _h() {
-  let [e, t] = H.useState(null), [a, l] = H.useState("smart"), [n, c] = H.useState("cabbage"), [o, u] = H.useState(false), [m, v] = H.useState(false), [N, T] = H.useState("field"), [y, h] = H.useState(null), [A, O] = H.useState(""), [Z, b] = H.useState("all"), [g, w] = H.useState(true), [k, B] = H.useState("field"), [ae, R] = H.useState("cook"), [U, J] = H.useState("worm"), [X, Ge] = H.useState("idle"), [Xa, Si] = H.useState(null), [jf, Sl] = H.useState(""), [Zf, Xf] = H.useState(""), [Vf, Kf] = H.useState(""), [Bh, Jf] = H.useState([]), [Hh, So] = H.useState(null), [$h, No] = H.useState(false), [ko, Wf] = H.useState(""), [If, Ff] = H.useState(""), [Nl, Ni] = H.useState(null), Mo = H.useRef(null), Pf = H.useRef(null), [ed, qh] = H.useState(false), [ki, nc] = H.useState("idle"), [To, Gh] = H.useState(""), [Ao, Yh] = H.useState(true), [shopCat, setShopCat] = H.useState("crop"), [buySeed, setBuySeed] = H.useState(null), [buyQty, setBuyQty] = H.useState(1), [wildAnim, setWildAnim] = H.useState(null), [Co, Qh] = H.useState(""), [cc, jh] = H.useState("all"), [Eo, Zh] = H.useState(""), [Mi, Xh] = H.useState("all"), [ha, Vh] = H.useState("crop"), [Ye, Kh] = H.useState(""), [Pl, td] = H.useState({ axe: { wood: null, stone: null }, pick: { wood: null, stone: null }, rod: { wood: null, stone: null }, pot: { wood: null, stone: null } }), ic = H.useRef([]), zo = H.useRef(false), ad = H.useRef(undefined), Do = H.useRef({ text: "", at: 0 }), ld = H.useRef(null), ie = H.useRef(null), ba = H.useRef({ active: false, stopped: false, visited: new Set }), Ti = H.useRef({ plot: -1, at: 0 }), Ai = H.useRef(0), kl = H.useRef({ x: 0, y: 0, swipedAt: 0 });
+  let [e, t] = H.useState(null), [a, l] = H.useState("smart"), [n, c] = H.useState("cabbage"), [o, u] = H.useState(false), [m, v] = H.useState(false), [N, T] = H.useState("field"), [y, h] = H.useState(null), [A, O] = H.useState(""), [Z, b] = H.useState("all"), [g, w] = H.useState(true), [k, B] = H.useState("field"), [ae, R] = H.useState("cook"), [U, J] = H.useState("worm"), [X, Ge] = H.useState("idle"), [Xa, Si] = H.useState(null), [jf, Sl] = H.useState(""), [Zf, Xf] = H.useState(""), [Vf, Kf] = H.useState(""), [Bh, Jf] = H.useState([]), [Hh, So] = H.useState(null), [$h, No] = H.useState(false), [ko, Wf] = H.useState(""), [If, Ff] = H.useState(""), [Nl, Ni] = H.useState(null), Mo = H.useRef(null), Pf = H.useRef(null), [ed, qh] = H.useState(false), [ki, nc] = H.useState("idle"), [To, Gh] = H.useState(""), [Ao, Yh] = H.useState(true), [shopCat, setShopCat] = H.useState("crop"), [buySeed, setBuySeed] = H.useState(null), [buyQty, setBuyQty] = H.useState(1), [wildAnim, setWildAnim] = H.useState(null), [Co, Qh] = H.useState(""), [cc, jh] = H.useState("all"), [Eo, Zh] = H.useState(""), [Mi, Xh] = H.useState("all"), [ha, Vh] = H.useState("crop"), [Ye, Kh] = H.useState(""), [Pl, td] = H.useState({ axe: { wood: null, stone: null }, pick: { wood: null, stone: null }, rod: { wood: null, stone: null }, pot: { wood: null, stone: null } }), ic = H.useRef([]), zo = H.useRef(false), ad = H.useRef(undefined), Do = H.useRef({ text: "", at: 0 }), ld = H.useRef(null), ie = H.useRef(null), ba = H.useRef({ active: false, stopped: false, visited: new Set }), Ti = H.useRef({ plot: -1, at: 0 }), Ai = H.useRef(0), kl = H.useRef({ x: 0, y: 0, swipedAt: 0 }), [paused, setPaused] = H.useState(false), pausedRef = H.useRef(false), autoPausedRef = H.useRef(false), fishTimerRef = H.useRef({ stage: null, timer: 0, deadline: 0, remaining: 0 });
+  // 暫停：時間、作物生長、幫工與釣魚計時全部凍結；離開頁面（切分頁／切 App／切視窗／關閉）自動暫停，回來按體力條旁的 ▶ 繼續
+  function scheduleFish(stage, ms) {
+    let f = fishTimerRef.current;
+    window.clearTimeout(f.timer);
+    f.stage = stage, f.remaining = ms, f.deadline = Date.now() + ms;
+    f.timer = window.setTimeout(() => {
+      f.stage = null, f.remaining = 0;
+      if (stage === "waiting") {
+        Ge("bite"), Sl("浮標沉下去了！快按拉竿！"), de(1180);
+        scheduleFish("bite", 900 + Math.min(ie.current?.tools.rod.power ?? 1, 20) * 60);
+      } else {
+        Ge("idle"), Sl("哎呀，魚兒咬著餌跑掉了…再試一次吧"), de(240);
+      }
+    }, ms);
+  }
+  function freezeFish() {
+    let f = fishTimerRef.current;
+    if (!f.stage)
+      return;
+    window.clearTimeout(f.timer);
+    f.remaining = Math.max(0, f.deadline - Date.now());
+  }
+  function resumeFish() {
+    let f = fishTimerRef.current;
+    if (f.stage)
+      scheduleFish(f.stage, f.remaining);
+  }
+  function applyPaused(next, auto = false) {
+    if (pausedRef.current === next)
+      return;
+    pausedRef.current = next, autoPausedRef.current = next && auto, setPaused(next);
+    if (next)
+      freezeFish();
+    else
+      resumeFish();
+    let i = ie.current;
+    if (i)
+      i.paused = next, nc(wo(i) ? "saved" : "error");
+  }
+  function togglePaused() {
+    applyPaused(!pausedRef.current, false);
+    D(pausedRef.current ? "已暫停，遊戲時間不會走；按 ▶ 繼續" : "繼續遊戲");
+  }
   function nd(i) {
     u(false), v(false), h(null), T("field"), zi(), Ge("idle"), Si(null), Sl(""), Xf(""), B("field"), l("smart");
     let r = fieldSeedIds.find((p) => i.seeds[p] > 0 && Q[p].unlockLevel <= skillLv(i, "farm"));
     c(r ?? "cabbage"), J(i.baits.worm > 0 ? "worm" : "none"), Wf(""), Ff("");
+    applyPaused(i.paused === true, i.paused === true);
   }
   async function Oo() {
     let i = ie.current;
@@ -2790,21 +2854,13 @@ function _h() {
         if (d)
           i = d, r = false;
       } catch {}
-    if (!r) {
-      let d = Math.min(28800, Math.max(0, (Date.now() - (i.lastSavedAt || Date.now())) / 1000));
-      if (d > 60) {
-        let x = i.plots.filter((z) => z.progress >= 1).length, S = Hf(i, d), M = i.plots.filter((z) => z.progress >= 1).length;
-        if (S.withered > 0)
-          window.setTimeout(() => D(`你不在的時候換季了，果園有 ${S.withered} 棵果樹枯萎，點枯樹清除再種新的`), 600);
-        else if (S.orchardReady > 0 || S.cellarReady > 0)
-          window.setTimeout(() => D(`你不在的時候，${S.orchardReady > 0 ? `果園有 ${S.orchardReady} 棵可採收` : ""}${S.orchardReady > 0 && S.cellarReady > 0 ? "，" : ""}${S.cellarReady > 0 ? `地窖有 ${S.cellarReady} 床菇可採收` : ""}，去田地頁看看`), 600);
-        else if (S.produced > 0)
-          window.setTimeout(() => D(`你不在的時候，動物產了 ${S.produced} 份畜產品，去田地頁的穀倉收取吧`), 600);
-        else if (M > x)
-          window.setTimeout(() => D(`你不在的時候，有 ${M - x} 塊作物成熟了！用智能手滑過去收穫吧`), 600);
-      }
-    } else
+    // 離開頁面就暫停：不做離線推進，關掉多久回來都停在離開的那一刻（舊存檔照常載入）
+    if (r)
       window.setTimeout(() => D("歡迎回鄉！田都鋤好了，按「換種子」選種子，用智能手滑過田地連續種"), 600);
+    else if (i.paused) {
+      pausedRef.current = true, autoPausedRef.current = true, setPaused(true);
+      window.setTimeout(() => D("已暫停，離開的這段時間遊戲沒有走；按體力條旁的 ▶ 繼續"), 600);
+    }
     if (ie.current = i, t(i), i.seeds[n] <= 0) {
       let d = fieldSeedIds.find((x) => i.seeds[x] > 0 && Q[x].unlockLevel <= skillLv(i, "farm"));
       if (d)
@@ -2816,6 +2872,12 @@ function _h() {
     if (!id)
       return;
     let i = window.setInterval(() => {
+      if (document.hidden) {
+        applyPaused(true, true);
+        return;
+      }
+      if (pausedRef.current)
+        return;
       let r = ie.current;
       if (!r)
         return;
@@ -2853,8 +2915,22 @@ function _h() {
     return document.addEventListener("visibilitychange", p), window.addEventListener("pagehide", i), () => {
       window.clearInterval(r), document.removeEventListener("visibilitychange", p), window.removeEventListener("pagehide", i);
     };
+  }, []), H.useEffect(() => {
+    let onVisibility = () => {
+      if (document.visibilityState === "hidden")
+        applyPaused(true, true);
+      else if (pausedRef.current && autoPausedRef.current)
+        D("離開時已自動暫停，時間沒有走；按體力條旁的 ▶ 繼續");
+    }, onBlur = () => applyPaused(true, true), onFocus = () => {
+      if (pausedRef.current && autoPausedRef.current)
+        D("離開時已自動暫停，時間沒有走；按體力條旁的 ▶ 繼續");
+    }, onPageHide = () => applyPaused(true, true);
+    return document.addEventListener("visibilitychange", onVisibility), window.addEventListener("blur", onBlur), window.addEventListener("focus", onFocus), window.addEventListener("pagehide", onPageHide), document.addEventListener("freeze", onPageHide), () => {
+      document.removeEventListener("visibilitychange", onVisibility), window.removeEventListener("blur", onBlur), window.removeEventListener("focus", onFocus), window.removeEventListener("pagehide", onPageHide), document.removeEventListener("freeze", onPageHide);
+    };
   }, []), H.useEffect(() => () => {
     ic.current.forEach((i) => window.clearTimeout(i));
+    window.clearTimeout(fishTimerRef.current.timer);
   }, []);
   H.useEffect(() => {
     let i = ie.current;
@@ -3487,11 +3563,17 @@ Xf(`${i === "dig"? "挖土": i === "chop"? "砍樹": "敲石頭"}得到：${z}${
   }
   function zi() {
     ic.current.forEach((i) => window.clearTimeout(i)), ic.current = [];
+    let f = fishTimerRef.current;
+    window.clearTimeout(f.timer), f.stage = null, f.remaining = 0;
   }
   function hb() {
     let i = ie.current;
     if (!i || X === "waiting" || X === "bite")
       return;
+    if (pausedRef.current) {
+      D("已暫停，按體力條旁的 ▶ 繼續後再下竿");
+      return;
+    }
     if (i.energy < 1) {
       D("體力不夠了，睡一覺明天再戰");
       return;
@@ -3509,13 +3591,7 @@ Xf(`${i === "dig"? "挖土": i === "chop"? "砍樹": "敲石頭"}得到：${z}${
       p.baits[r] -= 1;
     Ne(p), Si(null), Sl(r === "none"? `在${curFishZone(p).name}空鉤下水，魚兒興趣缺缺…`: `在${curFishZone(p).name}掛上${K[r].name}，靜靜等魚上鉤…`), Ge("waiting"), de(560), zi();
     let d = (1400 + Math.random() * 2600) * Math.max(0.55, 1 - skillBonusLv(p, "fish") * 0.005 - (rareEvent(p)?.id === "fishRun"? 0.25: 0));
-    ic.current.push(window.setTimeout(() => {
-      Ge("bite"), Sl("浮標沉下去了！快按拉竿！"), de(1180);
-      let x = 900 + Math.min(ie.current?.tools.rod.power ?? 1, 20) * 60;
-      ic.current.push(window.setTimeout(() => {
-        Ge("idle"), Sl("哎呀，魚兒咬著餌跑掉了…再試一次吧"), de(240);
-      }, x));
-    }, d));
+    scheduleFish("waiting", d);
   }
   function bb() {
     if (X !== "bite")
@@ -3963,7 +4039,7 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
       return false;
     return true;
   });
-  return s.jsxs(Dh, { maxWidth: "72rem", className: "bg-[var(--bg)] text-[var(--text)]", children: [s.jsx(Oh, { backgroundColor: "var(--bg)" }), s.jsx("header", { className: "shrink-0 border-b border-[var(--border)] bg-[var(--bg)] pt-safe", children: s.jsxs("div", { className: "mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 sm:px-4", children: [
+  return s.jsxs(Dh, { maxWidth: "72rem", className: "bg-[var(--bg)] text-[var(--text)]", children: [s.jsx(Oh, { backgroundColor: "var(--bg)" }), s.jsx("header", { className: "shrink-0 border-b border-[var(--border)] bg-[var(--bg)] pt-safe", children: s.jsxs("div", { className: "status-bar mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 gap-y-1 px-3 py-2 sm:px-4", children: [
         s.jsxs("div", { className: "status-date", "aria-label": `${Fn[sd]}天第 ${yh(e.day)} 天，${eb} ${Ph}，${Pn[e.weather]}，總天數第 ${e.day} 天`, children: [
           s.jsx("span", { className: "season-day", children: `${Fn[sd]}${yh(e.day)}` }),
           s.jsxs("span", { className: "clock", children: [s.jsxs("span", { className: "hidden sm:inline", children: [eb, " "] }), Ph] }),
@@ -3980,7 +4056,8 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
         s.jsxs("div", { className: "status-energy", "aria-label": `體力 ${e.energy} / ${vi(e)}`, children: [
           s.jsx("svg", { viewBox: "0 0 24 24", className: "h-4 w-4 fill-[var(--gold)]", "aria-hidden": "true", children: s.jsx("path", { d: "M13 2 4.5 13.5H11L9.5 22 19 10h-6.5Z" }) }),
           s.jsx("span", { className: "energy-track", role: "progressbar", "aria-label": "體力條", "aria-valuenow": e.energy, "aria-valuemax": vi(e), children: s.jsx("span", { className: `energy-fill block ${e.energy < vi(e) * 0.2 ? "low" : ""}`, style: { width: `${Math.max(0, Math.min(100, e.energy / vi(e) * 100))}%` } }) }),
-          s.jsxs("span", { className: "energy-num", children: [e.energy, s.jsxs("span", { className: "hidden text-[var(--dim)] sm:inline", children: ["/", vi(e)] })] })
+          s.jsxs("span", { className: "energy-num", children: [e.energy, s.jsxs("span", { className: "hidden text-[var(--dim)] sm:inline", children: ["/", vi(e)] })] }),
+          s.jsxs("button", { type: "button", className: "pause-btn", "aria-pressed": paused, "aria-label": paused ? "繼續遊戲" : "暫停遊戲", title: paused ? "繼續遊戲" : "暫停遊戲（離開頁面也會自動暫停）", onClick: togglePaused, children: [s.jsx("span", { "aria-hidden": "true", children: paused ? "▶" : "⏸" }), paused ? "繼續" : "暫停"] })
         ] }),
         s.jsx("span", { className: "hidden text-xs text-[var(--dim)] md:inline", role: "status", children: ki === "saving" ? "存檔中…" : ki === "error" ? "存檔失敗，稍後自動重試" : ki === "saved" ? "已自動存檔" : "" })
       ] }) }), s.jsxs(Dh.Fill, { scroll: k !== "field", children: [k === "field" && s.jsxs("section", { "aria-label": "農場", className: "mx-auto flex h-full min-h-0 w-full max-w-4xl flex-col px-3 pb-2 sm:px-4", children: [s.jsxs("div", { className: "relative mt-2 h-20 shrink-0 touch-pan-y overflow-hidden rounded-2xl border-2 border-[var(--border)] shadow-sm sm:h-24", onPointerDown: pd, onPointerUp: md, children: [s.jsx(Ch, { game: e }), s.jsx("button", { type: "button", "aria-label": "睡覺，點房子休息到明天", onClick: cb, className: "absolute left-[25%] top-[8%] flex h-[84%] w-[18%] items-start justify-center rounded-2xl active:scale-95", children: s.jsx("span", { className: "sparkle flex items-center gap-0.5 rounded-full bg-[#3d4a78]/90 px-2 py-0.5 text-xs font-black text-white shadow", "aria-hidden": "true", children: "\uD83C\uDF19 睡覺" }) }), (e.weather === "rain" || e.weather === "snow") && s.jsx("div", { className: "pointer-events-none absolute inset-0 overflow-hidden", "aria-hidden": "true", children: Array.from({ length: 36 }, (i, r) => s.jsx("span", { className: "rain-drop absolute top-0 block rounded-full", style: { left: `${r * 29 % 100}%`, width: e.weather === "snow" ? 6 : 2, height: e.weather === "snow" ? 6 : 14, background: e.weather === "snow" ? "#ffffff" : "#7db8dd", animationDelay: `${r % 12 * 0.09}s`, animationDuration: e.weather === "snow" ? "2.4s" : "0.85s" } }, r)) }), s.jsx("div", { className: "absolute bottom-2 left-3 rounded-lg bg-[#7a4a2b]/90 px-2.5 py-1 text-sm font-black text-[#fff3d6] shadow", children: e.farmName }), s.jsxs("div", { className: "absolute right-3 top-2 rounded-full bg-black/35 px-2.5 py-1 text-xs font-bold text-white", children: [N === "barn" ? `穀倉 ${e.animals.length}/${ma(e)} 隻` : N === "orchard" ? `果園 ${(e.orchard || []).filter((x) => x.crop && !x.withered).length}/25 棵` : N === "cellar" ? `地窖 ${(e.cellarBeds || []).filter((x) => x.crop && !x.spent).length}/20 床 · 濕度 ${e.cellarHumidity ?? 65}%` : `田地 ${e.unlocked}/${Vl} 塊`, " · 倉庫 ", q.used, "/", q.capacity, e.weather === "rain" ? " · 雨天自動澆水" : ""] })] }), s.jsx("div", { className: "mt-2 flex shrink-0 gap-1.5 rounded-2xl bg-[var(--surface2)] p-1", role: "tablist", "aria-label": "田地、果園、地窖與穀倉切換，左右滑場景也可以切換", children: [["field", "田地"], ["orchard", "果園"], ["cellar", "地窖"], ["barn", "穀倉"]].map(([i, r]) => { let badge = i === "barn" ? q.pendingProducts : i === "orchard" ? orchardReadyCount(e) : i === "cellar" ? cellarReadyCount(e) : 0; return s.jsxs("button", { type: "button", role: "tab", "aria-selected": N === i, "aria-label": badge > 0 ? `${r}，有 ${badge} 個可收取` : r, onClick: () => T(i), className: `relative flex-1 rounded-xl px-2 py-1.5 text-[15px] font-black transition ${N === i ? "bg-[var(--surface)] shadow" : "text-[var(--dim)]"}`, children: [r, badge > 0 && s.jsx("span", { className: "absolute -right-0.5 -top-1 rounded-full bg-[var(--tomato)] px-1.5 text-[11px] font-black text-white", children: badge })] }, i); }) }), s.jsxs("div", { className: "field-tip mt-2 flex shrink-0 items-center gap-2 rounded-xl bg-[var(--surface)] px-3 py-1.5 text-sm font-bold shadow-sm", role: "status", children: [s.jsx("span", { "aria-hidden": "true", children: "\uD83E\uDDD1‍\uD83C\uDF3E" }), s.jsx("span", { className: "field-tip-text min-w-0 flex-1", children: N === "barn" ? q.pendingProducts > 0 ? `有 ${q.pendingProducts} 份畜產品待收取，收好會自動放進背包` : e.animals.length === 0 ? "穀倉還是空的，去探索頁的動物店買第一隻動物吧" : "每天餵食，隔天就會產畜產品；左右滑場景可切換" : N === "orchard" ? orchardReadyCount(e) > 0 ? `果園有 ${orchardReadyCount(e)} 棵果樹可採收，點果樹或按一鍵採收` : yh(e.day) === 7 ? "今天是本季最後一天，果樹明天換季會枯萎，記得採收" : `果樹第 3 天首採、每 2 天再採、共 3 次；今天種下可採 ${orchardHarvestsThisSeason(e.day)} 次` : N === "cellar" ? cellarReadyCount(e) > 0 ? `地窖有 ${cellarReadyCount(e)} 床菇可採收，點菌床或按一鍵採收` : `地窖濕度 ${e.cellarHumidity ?? 65}%（${humidityLabel(e.cellarHumidity ?? 65)}），睡前維持 60～80% 菇品質最好` : sb }), (tn || storyReady) && s.jsx("button", { type: "button", onClick: () => jt(tn ? "quests" : "story"), className: "shrink-0 rounded-full bg-[var(--gold)] px-3 py-1 text-sm font-black text-[#7a4a00] active:scale-95", children: "領獎勵" })] }), N === "field" ? s.jsx("div", { className: "mt-2 min-h-0 flex-1 rounded-2xl bg-[#5d9a47] p-1.5 shadow-inner sm:p-2.5", style: { backgroundImage: "radial-gradient(circle at 20% 30%, rgba(255,255,255,.14) 0 6px, transparent 7px), radial-gradient(circle at 80% 70%, rgba(0,0,0,.08) 0 8px, transparent 9px)" }, children: s.jsx("div", { className: "grid h-full touch-none select-none grid-cols-10 grid-rows-[repeat(10,minmax(0,1fr))] gap-1 sm:gap-1.5", role: "group", "aria-label": "田地格子，按住滑動可連續播種、澆水與收穫", onPointerDown: lb, onPointerMove: nb, onPointerUp: dd, onPointerCancel: dd, onContextMenu: (i) => i.preventDefault(), children: e.plots.map((i, r) => {
@@ -4230,6 +4307,9 @@ Rh.createRoot(Uh).render(Qf.jsx(Lh.StrictMode, { children: Qf.jsx(_h, {}) }));
           if (e.pointerId === suppressOnRelease) suppressOnRelease = null;
         }, true);
         window.addEventListener("blur", stop);
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) stop();
+        });
 
         document.addEventListener("contextmenu", function (e) {
           if (sellButton(e.target)) e.preventDefault();
