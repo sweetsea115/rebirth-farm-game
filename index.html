@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#3e7d32" />
-    <meta name="description" content="滑動種植、澆水與收穫，經營農場、果園與地窖菌床，釣魚、料理、養殖、製作與冒險任務；六種技能熟練度、圖鑑里程碑、季節活動、村民好感與探索地點分區，隨等級慢慢解鎖到 700 級，收集 3000 種圖鑑，慢慢走向首富之路。" />
+    <meta name="description" content="滑動種植、澆水與收穫，經營農場、果園與地窖菌床，釣魚、料理、養殖、製作與冒險任務；六種技能熟練度、圖鑑里程碑、季節活動、村民好感與探索地點分區，隨技能熟練度慢慢解鎖到 700 級，收集 3000 種圖鑑，慢慢走向首富之路。" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233e7d32'/%3E%3Cpath d='M32 52V34' stroke='%23fff8e7' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M32 38C21 38 15 30 15 20c11 0 17 7 17 18Z' fill='%237cc46a'/%3E%3Cpath d='M32 34c0-11 6-18 17-18 0 10-6 18-17 18Z' fill='%23a8dc97'/%3E%3Cpath d='M14 54h36' stroke='%237a4a2b' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E" />
     <title>種田遊戲</title>
     <style>
@@ -457,7 +457,7 @@ var Ie = [];
   for (let t = 0;t < 19; t++)
     for (let a of e) {
       let l = hh[a][t], n = `${a}${t}`, c = Math.round(D2[a] * Math.pow(1.45, t));
-      Xl[n] = { id: n, name: l, type: a, tier: t, price: c, unlockLevel: Math.min(700, 5 + Math.round(620 * Math.pow(t / 18, 1.55)) + e.indexOf(a) * (1 + Math.floor(t / 2))), color: _2[t] ?? "#e8dcc2", favoriteCrop: se[Math.min(se.length - 1, t * 24 + e.indexOf(a) * 3)], productName: `${l}${z2[a]}`, productValue: Math.max(4, Math.round(c * 0.11)), desc: t < 4 ? "好養又親人，新手養殖的好夥伴" : t < 9 ? "品種不錯，畜產品更值錢" : t < 14 ? "稀有品種，村裡少見" : t < 18 ? "珍貴品種，畜產品是高級貨" : "傳說級品種，能養到是福氣" }, Ie.push(n);
+      Xl[n] = { id: n, name: l, type: a, tier: t, price: c, unlockLevel: Math.min(700, 1 + Math.round(620 * Math.pow(t / 18, 1.55)) + e.indexOf(a) * (1 + Math.floor(t / 2))), color: _2[t] ?? "#e8dcc2", favoriteCrop: se[Math.min(se.length - 1, t * 24 + e.indexOf(a) * 3)], productName: `${l}${z2[a]}`, productValue: Math.max(4, Math.round(c * 0.11)), desc: t < 4 ? "好養又親人，新手養殖的好夥伴" : t < 9 ? "品種不錯，畜產品更值錢" : t < 14 ? "稀有品種，村裡少見" : t < 18 ? "珍貴品種，畜產品是高級貨" : "傳說級品種，能養到是福氣" }, Ie.push(n);
     }
 }
 for (let id of Ie) {
@@ -507,7 +507,7 @@ function gh(e) {
   if (a.push(ec[t.baitCat]), t.minRodTier > 0)
     a.push(`釣竿材質 ${t.minRodTier} 階以上`);
   if (t.unlockLevel > 1)
-    a.push(`Lv.${t.unlockLevel} 解鎖`);
+    a.push(`釣魚熟練 ${t.unlockLevel} 級解鎖`);
   return a.join(" · ");
 }
 var LT = {};
@@ -745,28 +745,52 @@ function zf(e) {
 }
 
 /* ===== 技能熟練度 / 圖鑑里程碑 / 村民好感 / 季節活動 / 探索地點 / 稀有事件 ===== */
+/* 技能熟練度是內容解鎖的鑰匙（1～700 級）：作物／果樹／蘑菇看種田、動物看養殖、
+   魚與釣魚地點看釣魚、野外地點與木材／石材／魚餌／雜物看探索、材料／製作品／工具階級看製作。
+   總等級只管整體進度（體力、稱號、冒險任務門檻），不再解鎖內容。料理維持不鎖，有材料就能做。 */
+var SKILL_MAX = 700;
+function skillEff(lv) { return 60 * Math.sqrt(Math.min(SKILL_MAX, Math.max(1, lv)) / SKILL_MAX); }
 var SKILLS = [
-  { id: "farm", name: "種田", icon: "田", gain: "播種、收穫時提升", bonus: (lv) => `特殊型態機率 +${(lv * 0.12).toFixed(1)}%、作物星級運氣提升、收穫多產機率 +${(lv * 0.25).toFixed(1)}%` },
-  { id: "fish", name: "釣魚", icon: "釣", gain: "釣到魚時提升", bonus: (lv) => `稀有魚上鉤機率 +${(lv * 1.2).toFixed(0)}%、魚星級運氣提升、等魚時間縮短` },
-  { id: "explore", name: "探索", icon: "探", gain: "野外採集時提升", bonus: (lv) => `發現探索雜物機率 +${(lv * 0.35).toFixed(1)}%、高階材料與雜物更容易出現` },
-  { id: "craft", name: "製作", icon: "作", gain: "製作工具、材料與製作品時提升", bonus: (lv) => `製作省材料機率 +${(lv * 0.4).toFixed(1)}%、多產出一份機率 +${(lv * 0.3).toFixed(1)}%` },
-  { id: "cook", name: "料理", icon: "廚", gain: "做料理時提升", bonus: (lv) => `料理星級運氣提升、多做一份機率 +${(lv * 0.3).toFixed(1)}%` },
-  { id: "ranch", name: "養殖", icon: "牧", gain: "照顧動物、收取畜產品時提升", bonus: (lv) => `動物好感增加更快、畜產品星級運氣提升、多產機率 +${(lv * 0.3).toFixed(1)}%` }
+  { id: "farm", name: "種田", icon: "田", gain: "播種、收穫時提升 · 新作物／果樹／蘑菇看種田熟練解鎖", bonus: (lv) => `特殊型態機率 +${(skillEff(lv) * 0.12).toFixed(1)}%、作物星級運氣提升、收穫多產機率 +${(skillEff(lv) * 0.25).toFixed(1)}%` },
+  { id: "fish", name: "釣魚", icon: "釣", gain: "釣到魚時提升 · 新魚種與釣魚地點看釣魚熟練解鎖", bonus: (lv) => `稀有魚上鉤機率 +${(skillEff(lv) * 1.2).toFixed(0)}%、魚星級運氣提升、等魚時間縮短` },
+  { id: "explore", name: "探索", icon: "探", gain: "野外採集時提升 · 新探索地點與木材／石材／魚餌看探索熟練解鎖", bonus: (lv) => `發現探索雜物機率 +${(skillEff(lv) * 0.35).toFixed(1)}%、高階材料與雜物更容易出現` },
+  { id: "craft", name: "製作", icon: "作", gain: "製作工具、材料與製作品時提升 · 新材料／製作品／工具階級看製作熟練解鎖", bonus: (lv) => `製作省材料機率 +${(skillEff(lv) * 0.4).toFixed(1)}%、多產出一份機率 +${(skillEff(lv) * 0.3).toFixed(1)}%` },
+  { id: "cook", name: "料理", icon: "廚", gain: "做料理時提升 · 料理不鎖熟練，有材料就能做", bonus: (lv) => `料理星級運氣提升、多做一份機率 +${(skillEff(lv) * 0.3).toFixed(1)}%` },
+  { id: "ranch", name: "養殖", icon: "牧", gain: "照顧動物、收取畜產品時提升 · 新動物看養殖熟練解鎖", bonus: (lv) => `動物好感增加更快、畜產品星級運氣提升、多產機率 +${(skillEff(lv) * 0.3).toFixed(1)}%` }
 ];
 var SKILL_TITLES = ["新手", "入門", "熟手", "能手", "專家", "大師", "傳說"];
-function skillXpFor(lv) { return Math.round(40 * Math.pow(lv, 1.55)); }
+function skillXpFor(lv) {
+  if (lv <= 1) return 0;
+  let t = Math.min(SKILL_MAX, lv) - 1;
+  return Math.round(60 * t + 2.9 * t * t);
+}
 function skillLv(e, id) {
-  let xp = e.skills?.[id] || 0, lv = 0;
-  while (lv < 60 && xp >= skillXpFor(lv + 1)) lv++;
+  let xp = e.skills?.[id] || 0, lv = 1;
+  while (lv < SKILL_MAX && xp >= skillXpFor(lv + 1)) lv++;
   return lv;
 }
-function skillTitle(lv) { return SKILL_TITLES[Math.min(SKILL_TITLES.length - 1, Math.floor(lv / 10))]; }
+function skillBonusLv(e, id) { return skillEff(skillLv(e, id)); }
+function skillName(id) { return SKILLS.find((m) => m.id === id)?.name || id; }
+function skillForKind(kind, id) {
+  switch (kind) {
+    case "crop": return "farm";
+    case "fish": return "fish";
+    case "wood": case "stone": case "bait": return "explore";
+    case "loot": return LT[id]?.source === "fish" ? "fish" : "explore";
+    case "animalProduct": return "ranch";
+    case "material": case "crafted": return "craft";
+    case "dish": return "cook";
+    default: return "farm";
+  }
+}
+function skillGain(unlock, base = 8, per = 0.65) { return Math.round(base + Math.max(1, unlock || 1) * per); }
+function skillTitle(lv) { return SKILL_TITLES[Math.min(SKILL_TITLES.length - 1, Math.floor((Math.max(1, lv) - 1) / 100))]; }
 function addSkill(e, id, amt) {
   if (!e.skills) e.skills = {};
   let before = skillLv(e, id);
   e.skills[id] = (e.skills[id] || 0) + amt;
   let after = skillLv(e, id);
-  if (after > before) (e.skillUps ??= []).push({ id, lv: after });
+  if (after > before) (e.skillUps ??= []).push({ id, from: before, lv: after });
 }
 var CODEX_CATS = [
   { id: "crop", name: "作物", title: "田園收藏家", total: () => se.length },
@@ -949,7 +973,7 @@ function doFarmPlant(e, slot, cropId, kind, substrate) {
   let energyCost = kind === "orchard" ? 2 : 1;
   if (e.energy < energyCost) return { error: "energy" };
   if ((e.seeds[cropId] || 0) <= 0) return { error: "seed" };
-  if (Ke(cropId).unlockLevel > e.level) return { error: "locked" };
+  if (Ke(cropId).unlockLevel > skillLv(e, "farm")) return { error: "locked" };
   if (kind === "cellar" && !substrateAvailable(e, substrate)) return { error: "substrate" };
   e.energy -= energyCost;
   e.seeds[cropId] -= 1;
@@ -963,7 +987,7 @@ function doFarmPlant(e, slot, cropId, kind, substrate) {
   else { slot.substrate = substrate; slot.quality = 0; slot.spent = false; }
   e.stats.planted += 1;
   e.proficiency[cropId] = (e.proficiency[cropId] || 0) + 1;
-  addSkill(e, "farm", 2);
+  addSkill(e, "farm", skillGain(Ke(cropId).unlockLevel, 2, 0.18));
   if (slot.variant !== "normal") {
     e.stats.specials += 1;
     let codex = farmCodex(e, cropId);
@@ -982,7 +1006,7 @@ function farmHarvestYield(e, slot, kind) {
   if (slot.variant === "twin" || slot.variant === "giant") qty += 1;
   if (Math.random() < 0.1 + e.upgrades.luck * 0.01) qty += 1;
   if (fa(e.proficiency[slot.crop] || 0) >= 4 && Math.random() < 0.15) qty += 1;
-  if (Math.random() < skillLv(e, "farm") * 0.0025 + (rareEvent(e)?.id === "harvestDay" ? 0.12 : 0)) qty += 1;
+  if (Math.random() < skillBonusLv(e, "farm") * 0.0025 + (rareEvent(e)?.id === "harvestDay" ? 0.12 : 0)) qty += 1;
   return Math.max(1, qty);
 }
 function doFarmHarvest(e, slot, kind) {
@@ -993,7 +1017,7 @@ function doFarmHarvest(e, slot, kind) {
   if (lc(e, qty)) return { full: true, crop: cropId };
   e.energy -= 1;
   let variantBonus = slot.variant === "rainbow" ? 0.32 : slot.variant === "golden" ? 0.2 : slot.variant === "giant" ? 0.06 : 0;
-  let bonus = fa(e.proficiency[cropId] || 0) * 0.05 + variantBonus + e.upgrades.luck * 0.015 + skillLv(e, "farm") * 0.004;
+  let bonus = fa(e.proficiency[cropId] || 0) * 0.05 + variantBonus + e.upgrades.luck * 0.015 + skillBonusLv(e, "farm") * 0.004;
   if (kind === "orchard" && Ke(cropId).favSeason === Yt(e.day)) bonus += 0.05;
   if (kind === "cellar") {
     if (slot.substrate === "wood") bonus += 0.06;
@@ -1007,7 +1031,7 @@ function doFarmHarvest(e, slot, kind) {
   if (kind === "orchard") e.stats.orchardHarvested = (e.stats.orchardHarvested || 0) + qty;
   else e.stats.cellarHarvested = (e.stats.cellarHarvested || 0) + qty;
   e.proficiency[cropId] = (e.proficiency[cropId] || 0) + 3 + (slot.variant !== "normal" ? 3 : 0);
-  addSkill(e, "farm", 3);
+  addSkill(e, "farm", skillGain(Ke(cropId).unlockLevel, 6, 0.55));
   let codex = farmCodex(e, cropId);
   codex.harvested += qty;
   codex.bestStar = Math.max(codex.bestStar, star);
@@ -1139,8 +1163,10 @@ var FISH_ZONES = [
   { id: "dragonPalace", name: "龍宮珊瑚宮", lv: 665, rodTier: 27, desc: "龍宮前的珊瑚宮殿，龍魚傳聞最盛（需釣竿材質 27 階）", low: 0.17, mid: 0.62, high: 6.1, rare: 2.95, loot: 0.19, star: 0.058 },
   { id: "starRiver", name: "星河源頭", lv: 700, rodTier: 28, desc: "星河的源頭，傳說級魚群在此匯聚（需釣竿材質 28 階）", low: 0.15, mid: 0.6, high: 6.5, rare: 3.1, loot: 0.2, star: 0.06 }
 ];
+WILD_ZONES.forEach((z) => { z.skill = "explore"; });
+FISH_ZONES.forEach((z) => { z.skill = "fish"; });
 function zoneUnlocked(e, z) {
-  if (e.level < z.lv) return false;
+  if (skillLv(e, z.skill || "explore") < z.lv) return false;
   if (z.tool && e.tools[z.tool].power < z.power) return false;
   if (z.rodTier && Fe(e.tools.rod) < z.rodTier) return false;
   return true;
@@ -1227,7 +1253,7 @@ function gi(e) {
 }
 function Sh(e) {
   let ev = rareEvent(e)?.id;
-  let t = Math.min(0.35, 0.06 + e.upgrades.luck * 0.007 + skillLv(e, "farm") * 0.0012 + [0, 0.01, 0.02, 0.035][perkLv(e, "小滿")] + (ev === "rainbow" || ev === "bloom" ? 0.03 : 0));
+  let t = Math.min(0.35, 0.06 + e.upgrades.luck * 0.007 + skillBonusLv(e, "farm") * 0.0012 + [0, 0.01, 0.02, 0.035][perkLv(e, "小滿")] + (ev === "rainbow" || ev === "bloom" ? 0.03 : 0));
   if (Math.random() >= t)
     return "normal";
   let a = Math.random();
@@ -1402,23 +1428,23 @@ function ingUnlockLevel(ing) {
 var bh = ["蘇嬸", "老周", "韓師傅", "周村長", "阿杰", "小滿", "春妮", "阿牛"];
 var $2 = 1;
 function uo(e, t, a) {
-  // 季節內可釣到的魚：看季節、等級與釣竿材質；夜行魚晚上也釣得到，不排除。
+  // 季節內可釣到的魚：看季節、釣魚熟練與釣竿材質；夜行魚晚上也釣得到，不排除。
   // a=true 時再要求符合今天天氣（訂單板以整季為單位，不用這個嚴格條件）。
   let l = tt(t), n = Yt(e.day);
   if (l.seasons !== null && !l.seasons.includes(n))
     return false;
   if (l.minRodTier > Fe(e.tools.rod))
     return false;
-  if (l.unlockLevel > e.level)
+  if (l.unlockLevel > skillLv(e, "fish"))
     return false;
-  if (l.baitCat === "special" && e.level < 20)
+  if (l.baitCat === "special" && skillLv(e, "fish") < 20)
     return false;
   if (a && l.weatherPref !== null && l.weatherPref !== e.weather)
     return false;
   return true;
 }
 function ingredientObtainable(e, ing, seen) {
-  // 目前真的取得得到的材料：等級、季節、工具、已養動物與配方鏈都要對得上。
+  // 目前真的取得得到的材料：對應技能熟練、季節、工具、已養動物與配方鏈都要對得上。
   if (!ing || !ing.id) return false;
   seen = seen || new Set();
   let key = ing.kind + ":" + ing.id;
@@ -1426,31 +1452,31 @@ function ingredientObtainable(e, ing, seen) {
   seen.add(key);
   switch (ing.kind) {
     case "crop":
-      return Ke(ing.id).unlockLevel <= e.level;
+      return Ke(ing.id).unlockLevel <= skillLv(e, "farm");
     case "fish":
       return uo(e, ing.id, false) && itemZoneUnlocked(e, "fish", ing.id);
     case "animalProduct":
       return e.animals.some((a) => a.speciesId === ing.id) || mo(e, "animalProduct", ing.id) > 0;
     case "wood":
-      return Ya(ing.id).unlockLevel <= e.level && itemZoneUnlocked(e, "wood", ing.id);
+      return Ya(ing.id).unlockLevel <= skillLv(e, "explore") && itemZoneUnlocked(e, "wood", ing.id);
     case "stone":
-      return Qa(ing.id).unlockLevel <= e.level && itemZoneUnlocked(e, "stone", ing.id);
+      return Qa(ing.id).unlockLevel <= skillLv(e, "explore") && itemZoneUnlocked(e, "stone", ing.id);
     case "bait":
-      return tc(ing.id).unlockLevel <= e.level && itemZoneUnlocked(e, "bait", ing.id);
+      return tc(ing.id).unlockLevel <= skillLv(e, "explore") && itemZoneUnlocked(e, "bait", ing.id);
     case "loot":
-      return LT[ing.id] && LT[ing.id].unlockLevel <= e.level && itemZoneUnlocked(e, "loot", ing.id);
+      return LT[ing.id] && LT[ing.id].unlockLevel <= skillLv(e, skillForKind("loot", ing.id)) && itemZoneUnlocked(e, "loot", ing.id);
     case "material": {
       let mat = ja[ing.id];
-      return !!mat && mat.unlockLevel <= e.level && mat.recipe.every((r) => ingredientObtainable(e, r, new Set(seen)));
+      return !!mat && mat.unlockLevel <= skillLv(e, "craft") && mat.recipe.every((r) => ingredientObtainable(e, r, new Set(seen)));
     }
     case "crafted": {
       let item = CR[ing.id];
-      return !!item && item.unlockLevel <= e.level && item.recipe.every((r) => ingredientObtainable(e, r, new Set(seen)));
+      return !!item && item.unlockLevel <= skillLv(e, "craft") && item.recipe.every((r) => ingredientObtainable(e, r, new Set(seen)));
     }
     case "dish":
       return Tf(e, ing.id, false);
     default:
-      return ingUnlockLevel(ing) <= e.level;
+      return ingUnlockLevel(ing) <= skillLv(e, skillForKind(ing.kind, ing.id));
   }
 }
 function Tf(e, t, a) {
@@ -1470,7 +1496,7 @@ function q2(e, t) {
 }
 var ORDER_BOARD_SIZE = 9;
 function $a(e, used) {
-  let t = e.level, a = Yt(e.day);
+  let t = skillLv(e, "farm"), a = Yt(e.day);
   let cropSeason = se.filter((b) => Ke(b).unlockLevel <= t && (Ke(b).favSeason === a || isMushroomSeed(b)));
   let dishSeason = bt.filter((b) => Tf(e, b, true));
   let ownedSpecies = [...new Set(e.animals.map((b) => b.speciesId))];
@@ -1528,7 +1554,7 @@ function io() {
 function ho() {
   let e = Mf();
   e.cabbage = 8, e.carrot = 4, e.peach = 1, e.mushroom = 1;
-  let t = { version: 9, orchard: Array.from({ length: 25 }, () => emptyOrchardSlot()), cellarBeds: Array.from({ length: 20 }, () => emptyCellarSlot()), cellarHumidity: 65, skills: { farm: 0, fish: 0, explore: 0, craft: 0, cook: 0, ranch: 0 }, codexMilestones: [], cropBadges: [], villagers: {}, giftDays: {}, festival: null, zones: { wild: "meadow", fish: "pond" }, farmName: "我的田", coins: 120, level: 1, exp: 0, energy: 100, day: 1, minute: 420, weather: "sunny", unlocked: 9, plots: Array.from({ length: 100 }, () => ({ state: "tilled", crop: null, progress: 0, watered: false, variant: "normal" })), seeds: e, produce: {}, dishes: {}, fish: {}, baits: Object.fromEntries(st.map((a) => [a, a === "worm" ? 3 : 0])), woods: Object.fromEntries(Je.map((a) => [a, 0])), stones: Object.fromEntries(We.map((a) => [a, 0])), misc: Object.fromEntries(miscIds.map((a) => [a, 0])), crafted: {}, loot: {}, tools: { axe: io(), pick: io(), rod: io(), pot: io() }, warehouseCrafts: 0, animals: [], animalProducts: {}, nextAnimalUid: 1, proficiency: Mf(), codexCrops: {}, codexDishes: {}, codexFish: {}, codexWoods: [], codexStones: [], codexBaits: ["worm"], codexMisc: [], codexCrafted: [], codexLoot: [], codexTools: { axe: [0], pick: [0], rod: [0], pot: [0] }, codexAnimals: [], codexProducts: [], upgrades: { growth: 0, price: 0, luck: 0, energy: 0, helper: 0, exp: 0, fishing: 0, gather: 0, warehouse: 0, barn: 0, explore: 0, craft: 0, cook: 0 }, market: wh(), orders: [], orderSeasonKey: -1, questIndex: 0, storyIndex: 0, storyBase: 0, storyBaseFor: -1, stats: { planted: 0, watered: 0, harvested: 0, soldCoins: 0, ordersDone: 0, earned: 0, cooked: 0, specials: 0, fishCaught: 0, gathered: 0, crafted: 0, animalsBought: 0, productsCollected: 0, animalCare: 0, storyDone: 0, lootFound: 0, craftedItems: 0, orchardHarvested: 0, cellarHarvested: 0 }, lastSavedAt: Date.now() };
+  let t = { version: 10, orchard: Array.from({ length: 25 }, () => emptyOrchardSlot()), cellarBeds: Array.from({ length: 20 }, () => emptyCellarSlot()), cellarHumidity: 65, skills: { farm: 0, fish: 0, explore: 0, craft: 0, cook: 0, ranch: 0 }, codexMilestones: [], cropBadges: [], villagers: {}, giftDays: {}, festival: null, zones: { wild: "meadow", fish: "pond" }, farmName: "我的田", coins: 120, level: 1, exp: 0, energy: 100, day: 1, minute: 420, weather: "sunny", unlocked: 9, plots: Array.from({ length: 100 }, () => ({ state: "tilled", crop: null, progress: 0, watered: false, variant: "normal" })), seeds: e, produce: {}, dishes: {}, fish: {}, baits: Object.fromEntries(st.map((a) => [a, a === "worm" ? 3 : 0])), woods: Object.fromEntries(Je.map((a) => [a, 0])), stones: Object.fromEntries(We.map((a) => [a, 0])), misc: Object.fromEntries(miscIds.map((a) => [a, 0])), crafted: {}, loot: {}, tools: { axe: io(), pick: io(), rod: io(), pot: io() }, warehouseCrafts: 0, animals: [], animalProducts: {}, nextAnimalUid: 1, proficiency: Mf(), codexCrops: {}, codexDishes: {}, codexFish: {}, codexWoods: [], codexStones: [], codexBaits: ["worm"], codexMisc: [], codexCrafted: [], codexLoot: [], codexTools: { axe: [0], pick: [0], rod: [0], pot: [0] }, codexAnimals: [], codexProducts: [], upgrades: { growth: 0, price: 0, luck: 0, energy: 0, helper: 0, exp: 0, fishing: 0, gather: 0, warehouse: 0, barn: 0, explore: 0, craft: 0, cook: 0 }, market: wh(), orders: [], orderSeasonKey: -1, questIndex: 0, storyIndex: 0, storyBase: 0, storyBaseFor: -1, stats: { planted: 0, watered: 0, harvested: 0, soldCoins: 0, ordersDone: 0, earned: 0, cooked: 0, specials: 0, fishCaught: 0, gathered: 0, crafted: 0, animalsBought: 0, productsCollected: 0, animalCare: 0, storyDone: 0, lootFound: 0, craftedItems: 0, orchardHarvested: 0, cellarHarvested: 0 }, lastSavedAt: Date.now() };
   ensureFestival(t);
   ensureOrderBoard(t); return t;
 }
@@ -1732,8 +1758,7 @@ function Uf(e) {
       a.orderSeasonKey = t.orderSeasonKey;
     }
   }
-  // 舊存檔沒有季節訂單板、或已經換季：依目前等級與能取得的資源整板換新
-  ensureOrderBoard(a);
+  // 訂單板等技能與地點都載入完（檔案尾端）再生成，才會依技能熟練挑取得得到的東西
   if (t.stats && typeof t.stats === "object")
     a.stats = { ...a.stats, ...t.stats };
   if (t.skills && typeof t.skills === "object") {
@@ -1742,6 +1767,19 @@ function Uf(e) {
         a.skills[h] = Math.max(0, t.skills[h]);
   } else {
     a.skills = { farm: (a.stats.planted || 0) + (a.stats.harvested || 0) * 2, fish: (a.stats.fishCaught || 0) * 4, explore: (a.stats.gathered || 0) * 3, craft: (a.stats.crafted || 0) * 4, cook: (a.stats.cooked || 0) * 5, ranch: (a.stats.animalCare || 0) * 2 + (a.stats.productsCollected || 0) };
+  }
+  if (!(typeof t.version === "number" && t.version >= 10)) {
+    // v10：解鎖改看技能熟練。舊存檔各技能至少補到總等級（上限 700），
+    // 原本已解鎖的作物／動物／地點／材料都不收回；之後各技能自己成長。
+    let legacyLv = Math.min(700, Math.max(1, a.level));
+    for (let h of ["farm", "fish", "explore", "craft", "cook", "ranch"]) {
+      let oldXp = a.skills[h] || 0, oldLv = 0;
+      while (oldLv < 60 && oldXp >= 40 * Math.pow(oldLv + 1, 1.55)) oldLv++;
+      let oldCur = oldLv ? 40 * Math.pow(oldLv, 1.55) : 0, oldNext = 40 * Math.pow(oldLv + 1, 1.55);
+      let frac = oldLv >= 60 ? 0 : Math.min(1, Math.max(0, (oldXp - oldCur) / (oldNext - oldCur)));
+      let target = Math.max(legacyLv, oldLv, 1);
+      a.skills[h] = skillXpFor(target) + (target >= 700 ? 0 : Math.round(frac * (skillXpFor(target + 1) - skillXpFor(target))));
+    }
   }
   if (Array.isArray(t.codexMilestones))
     a.codexMilestones = [...new Set(t.codexMilestones.filter((h) => typeof h === "string"))];
@@ -1791,9 +1829,13 @@ function Uf(e) {
   if (!(typeof t.version === "number" && t.version >= 9)) {
     a.seeds.peach = (a.seeds.peach || 0) + 1;
     a.seeds.mushroom = (a.seeds.mushroom || 0) + 1;
+  }
+  if (!(typeof t.version === "number" && t.version >= 10)) {
+    // 舊訂單可能要求還沒用技能解鎖的東西，整板依目前技能換新
     a.orders = makeOrderBoard(a);
     a.orderSeasonKey = seasonIndexOf(a.day);
   }
+  ensureOrderBoard(a);
   while (da(a) < Il(a))
     a.upgrades.warehouse += 1;
   return a;
@@ -1803,7 +1845,7 @@ function Bf(e) {
   ensureFarmAreas(e);
   for (let n of e.animals) {
     if (n.ageDays += 1, n.fedDay === t) {
-      let c = qa(n), o = gi(c * 0.035 + (n.lastFedFavorite ? 0.08 : 0) + e.upgrades.luck * 0.01 + skillLv(e, "ranch") * 0.004 + (rareEvent(e)?.id === "aurora" ? 0.04 : 0)), u = (c >= 10 ? 0.65 : c >= 7 ? 0.35 : c >= 4 ? 0.15 : 0) + (n.lastFedFavorite ? 0.15 : 0) + skillLv(e, "ranch") * 0.003, m = 1 + (Math.random() < u ? 1 : 0);
+      let c = qa(n), o = gi(c * 0.035 + (n.lastFedFavorite ? 0.08 : 0) + e.upgrades.luck * 0.01 + skillBonusLv(e, "ranch") * 0.004 + (rareEvent(e)?.id === "aurora" ? 0.04 : 0)), u = (c >= 10 ? 0.65 : c >= 7 ? 0.35 : c >= 4 ? 0.15 : 0) + (n.lastFedFavorite ? 0.15 : 0) + skillBonusLv(e, "ranch") * 0.003, m = 1 + (Math.random() < u ? 1 : 0);
       if (n.pendingStars[o - 1] = (n.pendingStars[o - 1] ?? 0) + m, a += m, !e.codexProducts.includes(n.speciesId))
         e.codexProducts.push(n.speciesId);
     } else
@@ -1845,7 +1887,7 @@ function Pe(e, t) {
     e.exp = 0;
   return a;
 }
-var bo = [{ text: "種下 3 棵作物", reward: 40, exp: 12, check: (e) => e.stats.planted >= 3, progress: (e) => `${Math.min(e.stats.planted, 3)}/3` }, { text: "澆水 5 次", reward: 40, exp: 12, check: (e) => e.stats.watered >= 5, progress: (e) => `${Math.min(e.stats.watered, 5)}/5` }, { text: "收穫 5 份作物", reward: 70, exp: 18, check: (e) => e.stats.harvested >= 5, progress: (e) => `${Math.min(e.stats.harvested, 5)}/5` }, { text: "集市收入累計 100 金幣", reward: 80, exp: 20, check: (e) => e.stats.soldCoins >= 100, progress: (e) => `${Math.min(e.stats.soldCoins, 100)}/100` }, { text: "完成 1 張訂單", reward: 100, exp: 25, check: (e) => e.stats.ordersDone >= 1, progress: (e) => `${Math.min(e.stats.ordersDone, 1)}/1` }, { text: "擴充田地到 12 塊", reward: 120, exp: 30, check: (e) => e.unlocked >= 12, progress: (e) => `${Math.min(e.unlocked, 12)}/12` }, { text: "製作 1 件工具或材料", reward: 150, exp: 35, check: (e) => e.stats.crafted >= 1, progress: (e) => `${Math.min(e.stats.crafted, 1)}/1` }, { text: "累計收穫 40 份作物", reward: 220, exp: 50, check: (e) => e.stats.harvested >= 40, progress: (e) => `${Math.min(e.stats.harvested, 40)}/40` }, { text: "完成 5 張訂單", reward: 300, exp: 70, check: (e) => e.stats.ordersDone >= 5, progress: (e) => `${Math.min(e.stats.ordersDone, 5)}/5` }, { text: "擴充田地到 18 塊", reward: 400, exp: 90, check: (e) => e.unlocked >= 18, progress: (e) => `${Math.min(e.unlocked, 18)}/18` }, { text: "存款達到 3,000 金幣", reward: 600, exp: 120, check: (e) => e.coins >= 3000, progress: (e) => `${Math.min(e.coins, 3000).toLocaleString()}/3,000` }, { text: "擴充田地到 24 塊", reward: 1200, exp: 200, check: (e) => e.unlocked >= 24, progress: (e) => `${Math.min(e.unlocked, 24)}/24` }, { text: "存款達到 20,000 金幣", reward: 3000, exp: 350, check: (e) => e.coins >= 20000, progress: (e) => `${Math.min(e.coins, 20000).toLocaleString()}/20,000` }, { text: "做出 5 道料理", reward: 800, exp: 150, check: (e) => e.stats.cooked >= 5, progress: (e) => `${Math.min(e.stats.cooked, 5)}/5` }, { text: "種出 3 株特殊型態作物", reward: 1000, exp: 180, check: (e) => e.stats.specials >= 3, progress: (e) => `${Math.min(e.stats.specials, 3)}/3` }, { text: "任一作物熟練度達到 4 級", reward: 1500, exp: 250, check: (e) => se.some((t) => fa(e.proficiency[t]) >= 4), progress: (e) => `${Math.max(...se.map((t) => fa(e.proficiency[t])))}/4 級` }, { text: "擴充田地到 32 塊", reward: 2500, exp: 350, check: (e) => e.unlocked >= 32, progress: (e) => `${Math.min(e.unlocked, 32)}/32` }, { text: "開滿 100 塊田，成為大地主", reward: 60000, exp: 3000, check: (e) => e.unlocked >= 100, progress: (e) => `${Math.min(e.unlocked, 100)}/100` }, { text: "存款達到 100,000 金幣，種成首富！", reward: 20000, exp: 1000, check: (e) => e.coins >= 1e5, progress: (e) => `${Math.min(e.coins, 1e5).toLocaleString()}/100,000` }, { text: "釣到 5 條魚", reward: 300, exp: 80, check: (e) => e.stats.fishCaught >= 5, progress: (e) => `${Math.min(e.stats.fishCaught, 5)}/5` }, { text: "圖鑑收集 3 種魚", reward: 800, exp: 150, check: (e) => Object.keys(e.codexFish).length >= 3, progress: (e) => `${Math.min(Object.keys(e.codexFish).length, 3)}/3 種` }, { text: "累計釣到 30 條魚", reward: 2000, exp: 300, check: (e) => e.stats.fishCaught >= 30, progress: (e) => `${Math.min(e.stats.fishCaught, 30)}/30` }, { text: "野外採集 30 次", reward: 600, exp: 120, check: (e) => e.stats.gathered >= 30, progress: (e) => `${Math.min(e.stats.gathered, 30)}/30` }, { text: "製作 5 件工具或材料", reward: 1000, exp: 180, check: (e) => e.stats.crafted >= 5, progress: (e) => `${Math.min(e.stats.crafted, 5)}/5` }, { text: "倉庫容量達到 600", reward: 1500, exp: 250, check: (e) => da(e) >= 600, progress: (e) => `${Math.min(da(e), 600)}/600` }, { text: "圖鑑收集 30 種", reward: 3000, exp: 400, check: (e) => Et(e).found >= 30, progress: (e) => `${Math.min(Et(e).found, 30)}/30 種` }, { text: "到動物店買下第一隻動物", reward: 500, exp: 120, check: (e) => e.stats.animalsBought >= 1, progress: (e) => `${Math.min(e.stats.animalsBought, 1)}/1 隻` }, { text: "收取 5 份畜產品（記得每天餵食）", reward: 900, exp: 180, check: (e) => e.stats.productsCollected >= 5, progress: (e) => `${Math.min(e.stats.productsCollected, 5)}/5 份` }, { text: "讓一隻動物好感達到十心", reward: 2500, exp: 400, check: (e) => e.animals.some((t) => qa(t) >= 10), progress: (e) => `${Math.max(0, ...e.animals.map((t) => qa(t)))}/10 心` }, { text: "養滿 6 隻動物", reward: 3000, exp: 450, check: (e) => e.animals.length >= 6, progress: (e) => `${Math.min(e.animals.length, 6)}/6 隻` }, { text: "圖鑑收集 150 種", reward: 8000, exp: 900, check: (e) => Et(e).found >= 150, progress: (e) => `${Math.min(Et(e).found, 150)}/150 種` }, { text: "等級達到 50 級", reward: 15000, exp: 1500, check: (e) => e.level >= 50, progress: (e) => `${Math.min(e.level, 50)}/50 級` }, { text: "圖鑑收集 400 種", reward: 40000, exp: 3000, check: (e) => Et(e).found >= 400, progress: (e) => `${Math.min(Et(e).found, 400)}/400 種` }, { text: "等級達到 150 級", reward: 80000, exp: 6000, check: (e) => e.level >= 150, progress: (e) => `${Math.min(e.level, 150)}/150 級` }, { text: "圖鑑收集 700 種", reward: 200000, exp: 12000, check: (e) => Et(e).found >= 700, progress: (e) => `${Math.min(Et(e).found, 700)}/700 種` }, { text: "圖鑑收集 1500 種", reward: 600000, exp: 30000, check: (e) => Et(e).found >= 1500, progress: (e) => `${Math.min(Et(e).found, 1500)}/1500 種` }, { text: "親手製作 50 件製作品", reward: 50000, exp: 4000, check: (e) => (e.stats.craftedItems || 0) >= 50, progress: (e) => `${Math.min(e.stats.craftedItems || 0, 50)}/50 件` }, { text: "收集 30 種探索雜物", reward: 40000, exp: 3500, check: (e) => new Set(e.codexLoot || []).size >= 30, progress: (e) => `${Math.min(new Set(e.codexLoot || []).size, 30)}/30 種` }, { text: "完成 10 個冒險任務", reward: 60000, exp: 5000, check: (e) => (e.stats.storyDone || 0) >= 10, progress: (e) => `${Math.min(e.stats.storyDone || 0, 10)}/10 個` }, { text: "等級達到 300 級", reward: 500000, exp: 20000, check: (e) => e.level >= 300, progress: (e) => `${Math.min(e.level, 300)}/300 級` }, { text: "等級達到 700 級，新東西都解鎖了", reward: 3000000, exp: 80000, check: (e) => e.level >= 700, progress: (e) => `${Math.min(e.level, 700)}/700 級` }, { text: "圖鑑全收集 3000 種，收集癖圓滿！", reward: 1e7, exp: 200000, check: (e) => Et(e).found >= 3000, progress: (e) => `${Et(e).found}/3000 種` }, { text: "等級達到 999 級，成為傳說農神！", reward: 5000000, exp: 0, check: (e) => e.level >= 999, progress: (e) => `${e.level}/${"999"} 級` }];
+var bo = [{ text: "種下 3 棵作物", reward: 40, exp: 12, check: (e) => e.stats.planted >= 3, progress: (e) => `${Math.min(e.stats.planted, 3)}/3` }, { text: "澆水 5 次", reward: 40, exp: 12, check: (e) => e.stats.watered >= 5, progress: (e) => `${Math.min(e.stats.watered, 5)}/5` }, { text: "收穫 5 份作物", reward: 70, exp: 18, check: (e) => e.stats.harvested >= 5, progress: (e) => `${Math.min(e.stats.harvested, 5)}/5` }, { text: "集市收入累計 100 金幣", reward: 80, exp: 20, check: (e) => e.stats.soldCoins >= 100, progress: (e) => `${Math.min(e.stats.soldCoins, 100)}/100` }, { text: "完成 1 張訂單", reward: 100, exp: 25, check: (e) => e.stats.ordersDone >= 1, progress: (e) => `${Math.min(e.stats.ordersDone, 1)}/1` }, { text: "擴充田地到 12 塊", reward: 120, exp: 30, check: (e) => e.unlocked >= 12, progress: (e) => `${Math.min(e.unlocked, 12)}/12` }, { text: "製作 1 件工具或材料", reward: 150, exp: 35, check: (e) => e.stats.crafted >= 1, progress: (e) => `${Math.min(e.stats.crafted, 1)}/1` }, { text: "累計收穫 40 份作物", reward: 220, exp: 50, check: (e) => e.stats.harvested >= 40, progress: (e) => `${Math.min(e.stats.harvested, 40)}/40` }, { text: "完成 5 張訂單", reward: 300, exp: 70, check: (e) => e.stats.ordersDone >= 5, progress: (e) => `${Math.min(e.stats.ordersDone, 5)}/5` }, { text: "擴充田地到 18 塊", reward: 400, exp: 90, check: (e) => e.unlocked >= 18, progress: (e) => `${Math.min(e.unlocked, 18)}/18` }, { text: "存款達到 3,000 金幣", reward: 600, exp: 120, check: (e) => e.coins >= 3000, progress: (e) => `${Math.min(e.coins, 3000).toLocaleString()}/3,000` }, { text: "擴充田地到 24 塊", reward: 1200, exp: 200, check: (e) => e.unlocked >= 24, progress: (e) => `${Math.min(e.unlocked, 24)}/24` }, { text: "存款達到 20,000 金幣", reward: 3000, exp: 350, check: (e) => e.coins >= 20000, progress: (e) => `${Math.min(e.coins, 20000).toLocaleString()}/20,000` }, { text: "做出 5 道料理", reward: 800, exp: 150, check: (e) => e.stats.cooked >= 5, progress: (e) => `${Math.min(e.stats.cooked, 5)}/5` }, { text: "種出 3 株特殊型態作物", reward: 1000, exp: 180, check: (e) => e.stats.specials >= 3, progress: (e) => `${Math.min(e.stats.specials, 3)}/3` }, { text: "任一作物熟練度達到 4 級", reward: 1500, exp: 250, check: (e) => se.some((t) => fa(e.proficiency[t]) >= 4), progress: (e) => `${Math.max(...se.map((t) => fa(e.proficiency[t])))}/4 級` }, { text: "擴充田地到 32 塊", reward: 2500, exp: 350, check: (e) => e.unlocked >= 32, progress: (e) => `${Math.min(e.unlocked, 32)}/32` }, { text: "開滿 100 塊田，成為大地主", reward: 60000, exp: 3000, check: (e) => e.unlocked >= 100, progress: (e) => `${Math.min(e.unlocked, 100)}/100` }, { text: "存款達到 100,000 金幣，種成首富！", reward: 20000, exp: 1000, check: (e) => e.coins >= 1e5, progress: (e) => `${Math.min(e.coins, 1e5).toLocaleString()}/100,000` }, { text: "釣到 5 條魚", reward: 300, exp: 80, check: (e) => e.stats.fishCaught >= 5, progress: (e) => `${Math.min(e.stats.fishCaught, 5)}/5` }, { text: "圖鑑收集 3 種魚", reward: 800, exp: 150, check: (e) => Object.keys(e.codexFish).length >= 3, progress: (e) => `${Math.min(Object.keys(e.codexFish).length, 3)}/3 種` }, { text: "累計釣到 30 條魚", reward: 2000, exp: 300, check: (e) => e.stats.fishCaught >= 30, progress: (e) => `${Math.min(e.stats.fishCaught, 30)}/30` }, { text: "野外採集 30 次", reward: 600, exp: 120, check: (e) => e.stats.gathered >= 30, progress: (e) => `${Math.min(e.stats.gathered, 30)}/30` }, { text: "製作 5 件工具或材料", reward: 1000, exp: 180, check: (e) => e.stats.crafted >= 5, progress: (e) => `${Math.min(e.stats.crafted, 5)}/5` }, { text: "倉庫容量達到 600", reward: 1500, exp: 250, check: (e) => da(e) >= 600, progress: (e) => `${Math.min(da(e), 600)}/600` }, { text: "圖鑑收集 30 種", reward: 3000, exp: 400, check: (e) => Et(e).found >= 30, progress: (e) => `${Math.min(Et(e).found, 30)}/30 種` }, { text: "到動物店買下第一隻動物", reward: 500, exp: 120, check: (e) => e.stats.animalsBought >= 1, progress: (e) => `${Math.min(e.stats.animalsBought, 1)}/1 隻` }, { text: "收取 5 份畜產品（記得每天餵食）", reward: 900, exp: 180, check: (e) => e.stats.productsCollected >= 5, progress: (e) => `${Math.min(e.stats.productsCollected, 5)}/5 份` }, { text: "讓一隻動物好感達到十心", reward: 2500, exp: 400, check: (e) => e.animals.some((t) => qa(t) >= 10), progress: (e) => `${Math.max(0, ...e.animals.map((t) => qa(t)))}/10 心` }, { text: "養滿 6 隻動物", reward: 3000, exp: 450, check: (e) => e.animals.length >= 6, progress: (e) => `${Math.min(e.animals.length, 6)}/6 隻` }, { text: "圖鑑收集 150 種", reward: 8000, exp: 900, check: (e) => Et(e).found >= 150, progress: (e) => `${Math.min(Et(e).found, 150)}/150 種` }, { text: "等級達到 50 級", reward: 15000, exp: 1500, check: (e) => e.level >= 50, progress: (e) => `${Math.min(e.level, 50)}/50 級` }, { text: "圖鑑收集 400 種", reward: 40000, exp: 3000, check: (e) => Et(e).found >= 400, progress: (e) => `${Math.min(Et(e).found, 400)}/400 種` }, { text: "等級達到 150 級", reward: 80000, exp: 6000, check: (e) => e.level >= 150, progress: (e) => `${Math.min(e.level, 150)}/150 級` }, { text: "圖鑑收集 700 種", reward: 200000, exp: 12000, check: (e) => Et(e).found >= 700, progress: (e) => `${Math.min(Et(e).found, 700)}/700 種` }, { text: "圖鑑收集 1500 種", reward: 600000, exp: 30000, check: (e) => Et(e).found >= 1500, progress: (e) => `${Math.min(Et(e).found, 1500)}/1500 種` }, { text: "親手製作 50 件製作品", reward: 50000, exp: 4000, check: (e) => (e.stats.craftedItems || 0) >= 50, progress: (e) => `${Math.min(e.stats.craftedItems || 0, 50)}/50 件` }, { text: "收集 30 種探索雜物", reward: 40000, exp: 3500, check: (e) => new Set(e.codexLoot || []).size >= 30, progress: (e) => `${Math.min(new Set(e.codexLoot || []).size, 30)}/30 種` }, { text: "完成 10 個冒險任務", reward: 60000, exp: 5000, check: (e) => (e.stats.storyDone || 0) >= 10, progress: (e) => `${Math.min(e.stats.storyDone || 0, 10)}/10 個` }, { text: "等級達到 300 級", reward: 500000, exp: 20000, check: (e) => e.level >= 300, progress: (e) => `${Math.min(e.level, 300)}/300 級` }, { text: "等級達到 700 級，成為大地主宰", reward: 3000000, exp: 80000, check: (e) => e.level >= 700, progress: (e) => `${Math.min(e.level, 700)}/700 級` }, { text: "圖鑑全收集 3000 種，收集癖圓滿！", reward: 1e7, exp: 200000, check: (e) => Et(e).found >= 3000, progress: (e) => `${Et(e).found}/3000 種` }, { text: "等級達到 999 級，成為傳說農神！", reward: 5000000, exp: 0, check: (e) => e.level >= 999, progress: (e) => `${e.level}/${"999"} 級` }];
 var STORY = (() => {
   let levels = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 21, 25, 29, 34, 39, 45, 51, 58, 65, 73, 81, 90, 99, 109, 120, 132, 145, 159, 174, 190, 207, 225, 244, 264, 285, 307, 330, 354, 379, 405, 432, 460, 489, 519, 550, 582, 615, 649, 684];
   let npcs = [["蘇嬸", "種子店老闆"], ["周村長", "村長"], ["韓師傅", "村裡的大廚"], ["阿海", "池塘邊的漁夫"], ["小青", "藥師"], ["阿木", "木匠"], ["阿牛", "動物店老闆"], ["小滿", "隔壁鄰居"], ["春妮", "花農"], ["老周", "雜貨店老闆"], ["阿杰", "回鄉的年輕人"], ["鐵匠老陳", "鐵匠"]];
@@ -2243,13 +2285,13 @@ function Zstory({ game: e, onClaim }) {
   let upcoming = STORY.slice(e.storyIndex + 1, e.storyIndex + 4);
   return s.jsxs("div", { children: [
     s.jsx("h2", { className: "font-display text-lg font-black", children: "冒險任務" }),
-    s.jsxs("p", { className: "mb-3 text-sm text-[var(--dim)]", children: ["跟村裡的人聊天接任務，一步步解開農場的故事。進度 ", e.storyIndex, " / ", STORY.length, "，新任務隨等級慢慢解鎖，一路到 684 級都有故事。"] }),
+    s.jsxs("p", { className: "mb-3 text-sm text-[var(--dim)]", children: ["跟村裡的人聊天接任務，一步步解開農場的故事。進度 ", e.storyIndex, " / ", STORY.length, "，新任務隨總等級慢慢解鎖，一路到 684 級都有故事（任務物品可能還需要對應技能熟練）。"] }),
     s.jsxs("div", { className: "rounded-2xl bg-[var(--surface2)]/60 px-3.5 py-3", children: [
       s.jsxs("div", { className: "flex items-center gap-3", children: [
         s.jsx("span", { className: "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--gold)] font-display text-base font-black text-[#7a4a00]", "aria-hidden": "true", children: quest.npc.slice(0, 1) }),
         s.jsxs("span", { className: "min-w-0 flex-1", children: [
           s.jsxs("strong", { className: "font-display text-base font-black", children: [quest.title] }),
-          s.jsxs("span", { className: "block text-sm font-bold text-[var(--dim)]", children: [quest.npc, " · ", quest.role, quest.level > 1 ? ` · 需要 Lv.${quest.level}` : ""] })
+          s.jsxs("span", { className: "block text-sm font-bold text-[var(--dim)]", children: [quest.npc, " · ", quest.role, quest.level > 1 ? ` · 需要總等級 Lv.${quest.level}` : ""] })
         ] })
       ] }),
       s.jsxs("p", { className: "mt-2.5 leading-relaxed", children: ["「", quest.text, "」"] }),
@@ -2270,12 +2312,12 @@ function Zstory({ game: e, onClaim }) {
   ] });
 }
 function ZmatList({ game: e, onMake }) {
-  let unlocked = miscIds.filter((id) => id !== "nail" && id !== "screw" && ja[id].unlockLevel <= e.level);
-  let locked = miscIds.filter((id) => id !== "nail" && id !== "screw" && ja[id].unlockLevel > e.level).slice(0, 3);
+  let unlocked = miscIds.filter((id) => id !== "nail" && id !== "screw" && ja[id].unlockLevel <= skillLv(e, "craft"));
+  let locked = miscIds.filter((id) => id !== "nail" && id !== "screw" && ja[id].unlockLevel > skillLv(e, "craft")).slice(0, 3);
   return s.jsxs("div", { children: [
     s.jsx("h3", { className: "mb-1 mt-5 font-display text-base font-black", children: "進階材料加工" }),
-    s.jsx("p", { className: "mb-2.5 text-sm text-[var(--dim)]", children: "木板、布料、玻璃、起司、金錠……材料隨等級慢慢解鎖，是料理、製作品與訂單板的好幫手。每次製作耗 1 體力。" }),
-    unlocked.length === 0 && s.jsx("p", { className: "rounded-xl bg-[var(--surface2)]/60 px-3 py-4 text-center font-bold text-[var(--dim)]", children: "升級後會陸續解鎖新的材料加工" }),
+    s.jsx("p", { className: "mb-2.5 text-sm text-[var(--dim)]", children: `木板、布料、玻璃、起司、金錠……材料隨製作熟練慢慢解鎖（目前製作熟練 ${skillLv(e, "craft")} 級），是料理、製作品與訂單板的好幫手。每次製作耗 1 體力。` }),
+    unlocked.length === 0 && s.jsx("p", { className: "rounded-xl bg-[var(--surface2)]/60 px-3 py-4 text-center font-bold text-[var(--dim)]", children: "製作熟練提升後會陸續解鎖新的材料加工" }),
     s.jsx("ul", { className: "space-y-2.5", children: unlocked.map((id) => {
       let mat = ja[id];
       let can = mat.recipe.every((ing) => mo(e, ing.kind, ing.id) >= ing.qty);
@@ -2293,7 +2335,7 @@ function ZmatList({ game: e, onMake }) {
       s.jsx("span", { className: "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--surface)] font-display text-sm font-black", "aria-hidden": "true", children: "？" }),
       s.jsxs("span", { className: "min-w-0 flex-1", children: [
         s.jsx("strong", { children: e.codexMisc.includes(id) ? ja[id].name : "？？？" }),
-        s.jsxs("span", { className: "block text-sm text-[var(--dim)]", children: [ja[id].unlockLevel, " 級解鎖"] })
+        s.jsxs("span", { className: "block text-sm text-[var(--dim)]", children: ["製作熟練 ", ja[id].unlockLevel, " 級解鎖"] })
       ] })
     ] }, id)) })
   ] });
@@ -2301,19 +2343,19 @@ function ZmatList({ game: e, onMake }) {
 function ZcraftList({ game: e, onCraft }) {
   let [cat, setCat] = H.useState("all");
   let [onlyCan, setOnlyCan] = H.useState(false);
-  let unlocked = crIds.filter((id) => CR[id].unlockLevel <= e.level && (cat === "all" || CR[id].cat === cat));
+  let unlocked = crIds.filter((id) => CR[id].unlockLevel <= skillLv(e, "craft") && (cat === "all" || CR[id].cat === cat));
   if (onlyCan)
     unlocked = unlocked.filter((id) => CR[id].recipe.every((ing) => mo(e, ing.kind, ing.id) >= ing.qty));
   let shown = unlocked.slice(0, 60);
-  let locked = crIds.filter((id) => CR[id].unlockLevel > e.level && (cat === "all" || CR[id].cat === cat)).slice(0, 3);
+  let locked = crIds.filter((id) => CR[id].unlockLevel > skillLv(e, "craft") && (cat === "all" || CR[id].cat === cat)).slice(0, 3);
   return s.jsxs("div", { children: [
     s.jsx("h3", { className: "mb-1 mt-5 font-display text-base font-black", children: "製作列表" }),
-    s.jsxs("p", { className: "mb-2.5 text-sm text-[var(--dim)]", children: ["共 ", crIds.length, " 件製作品：家具、庭園與裝飾，用木材、石材、材料與探索雜物親手打造。隨等級慢慢解鎖到 700 級，每次製作耗 1 體力，做好放進背包，也能交訂單板。"] }),
+    s.jsxs("p", { className: "mb-2.5 text-sm text-[var(--dim)]", children: ["共 ", crIds.length, " 件製作品：家具、庭園與裝飾，用木材、石材、材料與探索雜物親手打造。隨製作熟練慢慢解鎖到 700 級，每次製作耗 1 體力，做好放進背包，也能交訂單板。"] }),
     s.jsxs("div", { className: "mb-3 flex flex-wrap items-center gap-1.5", children: [
       [["all", "全部"], ["家具", "家具"], ["庭園", "庭園"], ["裝飾", "裝飾"]].map(([id, label]) => s.jsx("button", { type: "button", "aria-pressed": cat === id, onClick: () => setCat(id), className: `rounded-full px-3 py-1.5 text-sm font-black active:scale-95 ${cat === id ? "bg-[var(--accent)] text-white" : "bg-[var(--surface2)]"}`, children: label }, id)),
       s.jsx("button", { type: "button", "aria-pressed": onlyCan, onClick: () => setOnlyCan(!onlyCan), className: `rounded-full px-3 py-1.5 text-sm font-black active:scale-95 ${onlyCan ? "bg-[var(--soil)] text-white" : "bg-[var(--surface2)]"}`, children: "只看材料齊全" })
     ] }),
-    shown.length === 0 && s.jsx("p", { className: "rounded-xl bg-[var(--surface2)]/60 px-3 py-4 text-center font-bold text-[var(--dim)]", children: onlyCan ? "目前沒有材料齊全的製作品，去野外探索收集材料吧" : "這個分類還沒解鎖，升級後再來看看" }),
+    shown.length === 0 && s.jsx("p", { className: "rounded-xl bg-[var(--surface2)]/60 px-3 py-4 text-center font-bold text-[var(--dim)]", children: onlyCan ? "目前沒有材料齊全的製作品，去野外探索收集材料吧" : "這個分類還沒解鎖，製作熟練提升後再來看看" }),
     s.jsx("ul", { className: "space-y-2.5", children: shown.map((id) => {
       let item = CR[id];
       let can = item.recipe.every((ing) => mo(e, ing.kind, ing.id) >= ing.qty);
@@ -2333,7 +2375,7 @@ function ZcraftList({ game: e, onCraft }) {
       s.jsx("span", { className: "flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--surface)] font-display text-sm font-black", "aria-hidden": "true", children: "？" }),
       s.jsxs("span", { className: "min-w-0 flex-1", children: [
         s.jsx("strong", { children: e.codexCrafted.includes(id) ? CR[id].name : "？？？" }),
-        s.jsxs("span", { className: "block text-sm text-[var(--dim)]", children: [CR[id].cat, " · ", CR[id].unlockLevel, " 級解鎖"] })
+        s.jsxs("span", { className: "block text-sm text-[var(--dim)]", children: [CR[id].cat, " · 製作熟練 ", CR[id].unlockLevel, " 級解鎖"] })
       ] })
     ] }, id)) })
   ] });
@@ -2345,15 +2387,15 @@ function ZcodexItems({ game: e, kind, search }) {
   let filtered = ids.filter((id) => !search || (kind === "crafted" ? CR[id].name : LT[id].name).includes(search.trim()));
   let shown = filtered.slice(0, search ? 9999 : 240);
   return s.jsxs("div", { children: [
-    s.jsx("p", { className: "mb-2 text-sm text-[var(--dim)]", children: kind === "crafted" ? "在製作工坊親手打造的家具、庭園與裝飾，隨等級解鎖到 700 級；做過就登錄圖鑑。" : "野外探索與釣魚時額外發現的雜物：藥草、山珍、礦石化石與水邊寶物，隨等級解鎖；找到就登錄圖鑑。" }),
+    s.jsx("p", { className: "mb-2 text-sm text-[var(--dim)]", children: kind === "crafted" ? "在製作工坊親手打造的家具、庭園與裝飾，隨製作熟練解鎖到 700 級；做過就登錄圖鑑。" : "野外探索與釣魚時額外發現的雜物：藥草、山珍、礦石化石與水邊寶物，隨探索／釣魚熟練與地點解鎖；找到就登錄圖鑑。" }),
     s.jsx("div", { className: "grid grid-cols-3 gap-2 sm:grid-cols-5", children: shown.map((id) => {
       let item = kind === "crafted" ? CR[id] : LT[id];
       let got = collected.includes(id);
       let held = kind === "crafted" ? e.crafted?.[id] || 0 : e.loot?.[id] || 0;
       return s.jsxs("div", { className: `rounded-xl px-2 py-2 text-center ${got ? "bg-[var(--surface2)]/70" : "bg-[var(--surface)]/50"}`, children: [
         s.jsx("span", { className: "mx-auto block h-11 w-11", style: got ? undefined : { opacity: 0.35 }, children: s.jsx(at, { kind, id }) }),
-        s.jsx("span", { className: "block text-sm font-black", children: got || item.unlockLevel <= e.level ? item.name : "？？？" }),
-        s.jsx("span", { className: "block text-xs font-bold text-[var(--dim)]", children: got ? `持有 ${held} · ${kind === "crafted" ? item.cat : sourceLabels[item.source]}` : `${item.unlockLevel} 級解鎖` })
+        s.jsx("span", { className: "block text-sm font-black", children: got || item.unlockLevel <= skillLv(e, kind === "crafted" ? "craft" : skillForKind("loot", id)) ? item.name : "？？？" }),
+        s.jsx("span", { className: "block text-xs font-bold text-[var(--dim)]", children: got ? `持有 ${held} · ${kind === "crafted" ? item.cat : sourceLabels[item.source]}` : `${kind === "crafted" ? "製作熟練" : item.source === "fish" ? "釣魚熟練" : "探索熟練"} ${item.unlockLevel} 級解鎖` })
       ] }, id);
     }) }),
     filtered.length > shown.length && s.jsxs("p", { className: "mt-2 text-center text-sm font-bold text-[var(--dim)]", children: ["先顯示前 ", shown.length, " 種，共 ", filtered.length, " 種；用搜尋找特定名稱"] })
@@ -2366,9 +2408,9 @@ function Zskills({ game: e, onClaimMilestone, onClaimBadge }) {
   let miles = codexMilestones(e), badges = cropBadges(e), readyBadges = badges.filter((b) => !b.claimed);
   return s.jsxs("div", { children: [
     s.jsx("h2", { className: "font-display text-lg font-black", children: "技能熟練度" }),
-    s.jsx("p", { className: "mb-3 text-sm text-[var(--dim)]", children: "六種技能各自累積熟練度，最高 60 級。常做什麼，那一項就慢慢變強；升級時會有提示。" }),
+    s.jsx("p", { className: "mb-3 text-sm text-[var(--dim)]", children: "六種技能各自累積熟練度，最高 700 級，新內容看對應技能解鎖：作物看種田、動物看養殖、釣魚地點看釣魚、探索地點看探索、材料與工具看製作；料理不鎖，有材料就能做。總等級只代表整體進度。常做什麼，那一項就慢慢變強，升級時會有提示。" }),
     s.jsx("ul", { className: "space-y-2.5", children: SKILLS.map((meta) => {
-      let lv = skillLv(e, meta.id), xp = e.skills?.[meta.id] || 0, cur = lv === 0 ? 0 : skillXpFor(lv), next = lv >= 60 ? null : skillXpFor(lv + 1);
+      let lv = skillLv(e, meta.id), xp = e.skills?.[meta.id] || 0, cur = skillXpFor(lv), next = lv >= SKILL_MAX ? null : skillXpFor(lv + 1);
       return s.jsxs("li", { className: "rounded-xl bg-[var(--surface2)]/60 px-3.5 py-3", children: [
         s.jsxs("div", { className: "flex items-center gap-2.5", children: [
           s.jsx("span", { className: "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--surface)] font-display text-sm font-black", "aria-hidden": "true", children: meta.icon }),
@@ -2379,7 +2421,7 @@ function Zskills({ game: e, onClaimMilestone, onClaimBadge }) {
           s.jsx("span", { className: "shrink-0 text-xs font-black tabular-nums text-[var(--dim)]", children: next ? `${xp - cur}/${next - cur}` : "MAX" })
         ] }),
         s.jsx("div", { className: "mt-2", children: s.jsx(Zbar, { pct: next ? (xp - cur) / (next - cur) * 100 : 100 }) }),
-        s.jsx("p", { className: "mt-1.5 text-sm font-bold", children: lv > 0 ? `目前增益：${meta.bonus(lv)}` : `升到 1 級後：${meta.bonus(1)}` })
+        s.jsx("p", { className: "mt-1.5 text-sm font-bold", children: `目前增益：${meta.bonus(lv)}` })
       ] }, meta.id);
     }) }),
     s.jsx("h2", { className: "mt-5 font-display text-lg font-black", children: "圖鑑里程碑" }),
@@ -2460,7 +2502,7 @@ function Zvillagers({ game: e, onGift, onClaimFestival }) {
 }
 function Zorchard({ game: e, onCell, onHarvestAll, onGoShop }) {
   let [sel, setSel] = H.useState(null);
-  let owned = fruitSeedIds.filter((id) => (e.seeds[id] || 0) > 0);
+  let owned = fruitSeedIds.filter((id) => (e.seeds[id] || 0) > 0 && Q[id].unlockLevel <= skillLv(e, "farm"));
   let selected = owned.includes(sel) ? sel : owned[0] || null;
   let ready = orchardReadyCount(e), expected = orchardHarvestsThisSeason(e.day);
   return s.jsxs("div", { className: "farm-panel orchard-panel", "aria-label": "果園，5乘5格", children: [
@@ -2492,7 +2534,7 @@ function Zorchard({ game: e, onCell, onHarvestAll, onGoShop }) {
 function Zcellar({ game: e, onCell, onHarvestAll, onHumidity, onGoShop }) {
   let [sel, setSel] = H.useState(null);
   let [substrate, setSubstrate] = H.useState("soil");
-  let owned = mushroomSeedIds.filter((id) => (e.seeds[id] || 0) > 0);
+  let owned = mushroomSeedIds.filter((id) => (e.seeds[id] || 0) > 0 && Q[id].unlockLevel <= skillLv(e, "farm"));
   let selected = owned.includes(sel) ? sel : owned[0] || null;
   let ready = cellarReadyCount(e), humidity = e.cellarHumidity ?? 65;
   return s.jsxs("div", { className: "farm-panel cellar-panel", "aria-label": "地窖菌床", children: [
@@ -2551,23 +2593,24 @@ function ZzonePicker({ game: e, kind, onPick }) {
   let zones = kind === "fish" ? FISH_ZONES : WILD_ZONES, cur = kind === "fish" ? curFishZone(e) : curWildZone(e);
   let unlockedCount = zones.filter((z) => zoneUnlocked(e, z)).length;
   let next = zones.find((z) => !zoneUnlocked(e, z));
+  let skillId = kind === "fish" ? "fish" : "explore", skillLabel = skillName(skillId) + "熟練";
   let reqText = (z) => z.tool ? `${Wt[z.tool]}威力 ${z.power}` : z.rodTier ? `釣竿材質 ${z.rodTier} 階` : "";
   return s.jsxs("div", { className: "zone-picker", children: [
     s.jsxs("details", { className: "zone-details", children: [
       s.jsxs("summary", { className: "zone-summary", "aria-label": kind === "fish" ? "選擇釣魚地點" : "選擇探索地點", children: [
         s.jsx("span", { className: "zone-current", children: cur.name }),
-        s.jsx("span", { className: "zone-meta", children: `已解鎖 ${unlockedCount}/${zones.length}${next ? ` · 下一處 Lv.${next.lv}` : " · 全部解鎖"}` }),
+        s.jsx("span", { className: "zone-meta", children: `已解鎖 ${unlockedCount}/${zones.length}${next ? ` · 下一處${skillLabel} ${next.lv} 級` : " · 全部解鎖"}` }),
         s.jsx("span", { className: "zone-toggle", children: "換地點" })
       ] }),
       s.jsx("div", { className: "zone-grid", role: "group", "aria-label": kind === "fish" ? "釣魚地點清單" : "探索地點清單", children: zones.map((z) => {
         let unlocked = zoneUnlocked(e, z), active = cur.id === z.id, req = reqText(z);
         return s.jsxs("button", { type: "button", "aria-pressed": active, onClick: () => onPick(kind, z.id), className: `zone-btn${active ? " is-active" : ""}${unlocked ? "" : " is-locked"}`, children: [
           z.name,
-          s.jsx("small", { children: active ? "目前地點" : unlocked ? `Lv.${z.lv} 已解鎖` : `Lv.${z.lv}${req ? ` · 需${req}` : ""}` })
+          s.jsx("small", { children: active ? "目前地點" : unlocked ? `${skillLabel} ${z.lv} 級已解鎖` : `${skillLabel} ${z.lv} 級${req ? ` · 需${req}` : ""}` })
         ] }, z.id);
       }) })
     ] }),
-    s.jsx("p", { className: "zone-desc", children: `${cur.name}：${cur.desc}` })
+    s.jsx("p", { className: "zone-desc", children: `${cur.name}：${cur.desc}（目前${skillLabel} ${skillLv(e, skillId)} 級）` })
   ] });
 }
 function zoneSlice(ids, zones, zone) {
@@ -2606,7 +2649,7 @@ function zoneFeaturedLoot(source, zone) {
 }
 function ZzoneDrops({ game: e, kind }) {
   let zone = kind === "fish" ? curFishZone(e) : curWildZone(e);
-  let lvTag = (unlock) => unlock > e.level ? ` · Lv.${unlock}` : "";
+  let lvTag = (unlock) => unlock > skillLv(e, kind === "fish" ? "fish" : "explore") ? ` · ${kind === "fish" ? "釣魚熟練" : "探索熟練"} ${unlock} 級` : "";
   let fishItem = (id) => ({ kind: "fish", id, name: tt(id).name, known: !!(e.codexFish[id] && e.codexFish[id].caught), meta: bi(id) + lvTag(tt(id).unlockLevel) });
   let lootItem = (id) => ({ kind: "loot", id, name: LT[id].name, known: e.codexLoot.includes(id), meta: ["常見", "稀有", "傳說"][LT[id].grade] + "雜物" + lvTag(LT[id].unlockLevel) });
   let woodItem = (id) => ({ kind: "wood", id, name: ue[id].name, known: e.codexWoods.includes(id), meta: `${ue[id].tier} 階木材` + lvTag(ue[id].unlockLevel) });
@@ -2630,7 +2673,7 @@ function ZzoneDrops({ game: e, kind }) {
     ] }),
     s.jsx("p", { className: "zone-drops-note", children: kind === "fish"
       ? "這是這個釣點能釣到的全部魚與探索雜物（每個釣點 24 種魚，不會釣到其他釣點的魚，機率不被分散）；季節、天氣、魚餌與釣竿材質會影響上鉤機率。還沒遇到的顯示？？？，釣到或撈到後就會揭曉。"
-      : "這是這個地區能撿到的全部木材、石材、魚餌與探索雜物，不會撿到其他地區的東西；等級與工具會影響高階東西的機率，下一階未解鎖的偶爾能越級採到。還沒遇到的顯示？？？，撿到後就會揭曉。" }),
+      : "這是這個地區能撿到的全部木材、石材、魚餌與探索雜物，不會撿到其他地區的東西；探索熟練與工具會影響高階東西的機率，下一階未解鎖的偶爾能越級採到。還沒遇到的顯示？？？，撿到後就會揭曉。" }),
     groups.map((g) => s.jsxs("div", { className: "zone-drop-group", children: [
       s.jsxs("h4", { className: "zone-drop-group-title", children: [g.title, s.jsx("small", { children: `已遇到 ${g.items.filter((it) => it.known).length}/${g.items.length}` })] }),
       s.jsx("ul", { className: "zone-drop-grid", children: g.items.map((it) => s.jsxs("li", { className: `zone-drop-chip${it.known ? "" : " is-unknown"}`, children: [
@@ -2647,7 +2690,7 @@ function _h() {
   let [e, t] = H.useState(null), [a, l] = H.useState("smart"), [n, c] = H.useState("cabbage"), [o, u] = H.useState(false), [m, v] = H.useState(false), [N, T] = H.useState("field"), [y, h] = H.useState(null), [A, O] = H.useState(""), [Z, b] = H.useState("all"), [g, w] = H.useState(true), [k, B] = H.useState("field"), [ae, R] = H.useState("cook"), [U, J] = H.useState("worm"), [X, Ge] = H.useState("idle"), [Xa, Si] = H.useState(null), [jf, Sl] = H.useState(""), [Zf, Xf] = H.useState(""), [Vf, Kf] = H.useState(""), [Bh, Jf] = H.useState([]), [Hh, So] = H.useState(null), [$h, No] = H.useState(false), [ko, Wf] = H.useState(""), [If, Ff] = H.useState(""), [Nl, Ni] = H.useState(null), Mo = H.useRef(null), Pf = H.useRef(null), [ed, qh] = H.useState(false), [ki, nc] = H.useState("idle"), [To, Gh] = H.useState(""), [Ao, Yh] = H.useState(true), [shopCat, setShopCat] = H.useState("crop"), [buySeed, setBuySeed] = H.useState(null), [buyQty, setBuyQty] = H.useState(1), [wildAnim, setWildAnim] = H.useState(null), [Co, Qh] = H.useState(""), [cc, jh] = H.useState("all"), [Eo, Zh] = H.useState(""), [Mi, Xh] = H.useState("all"), [ha, Vh] = H.useState("crop"), [Ye, Kh] = H.useState(""), [Pl, td] = H.useState({ axe: { wood: null, stone: null }, pick: { wood: null, stone: null }, rod: { wood: null, stone: null }, pot: { wood: null, stone: null } }), ic = H.useRef([]), zo = H.useRef(false), ad = H.useRef(undefined), Do = H.useRef({ text: "", at: 0 }), ld = H.useRef(null), ie = H.useRef(null), ba = H.useRef({ active: false, stopped: false, visited: new Set }), Ti = H.useRef({ plot: -1, at: 0 }), Ai = H.useRef(0), kl = H.useRef({ x: 0, y: 0, swipedAt: 0 });
   function nd(i) {
     u(false), v(false), h(null), T("field"), zi(), Ge("idle"), Si(null), Sl(""), Xf(""), B("field"), l("smart");
-    let r = fieldSeedIds.find((p) => i.seeds[p] > 0 && Q[p].unlockLevel <= i.level);
+    let r = fieldSeedIds.find((p) => i.seeds[p] > 0 && Q[p].unlockLevel <= skillLv(i, "farm"));
     c(r ?? "cabbage"), J(i.baits.worm > 0 ? "worm" : "none"), Wf(""), Ff("");
   }
   async function Oo() {
@@ -2710,12 +2753,25 @@ function _h() {
   function Ne(i, r = 0) {
     let skillUps = i.skillUps && i.skillUps.length ? i.skillUps.splice(0) : null;
     ensureFestival(i);
+    let skillText = null;
+    if (skillUps) {
+      let byId = {};
+      for (let up of skillUps) byId[up.id] = up;
+      skillText = Object.values(byId).map((up) => {
+        let meta = SKILLS.find((s2) => s2.id === up.id), inRange = (unlock) => unlock > (up.from ?? up.lv - 1) && unlock <= up.lv, x = [];
+        if (up.id === "farm") x = se.filter((M) => inRange(Q[M].unlockLevel)).map((M) => `${Q[M].name}${isFruitSeed(M) ? "苗" : isMushroomSeed(M) ? "菌種" : "種子"}`);
+        else if (up.id === "fish") x = [...FISH_ZONES.filter((z) => inRange(z.lv)).map((z) => `${z.name}釣點`), ...ht.filter((M) => inRange(tt(M).unlockLevel)).map((M) => tt(M).name)];
+        else if (up.id === "explore") x = [...WILD_ZONES.filter((z) => inRange(z.lv)).map((z) => z.name), ...Je.filter((M) => inRange(ue[M].unlockLevel)).map((M) => ue[M].name), ...We.filter((M) => inRange(fe[M].unlockLevel)).map((M) => fe[M].name), ...st.filter((M) => inRange(K[M].unlockLevel)).map((M) => K[M].name)];
+        else if (up.id === "ranch") x = Ie.filter((M) => inRange(Te(M).unlockLevel)).map((M) => Te(M).name);
+        else if (up.id === "craft") x = [...Jl.map((lv, tier) => tier > 0 && inRange(lv) ? `${tier} 階工具` : null).filter(Boolean), ...miscIds.filter((M) => inRange(ja[M].unlockLevel)).map((M) => ja[M].name), ...crIds.filter((M) => inRange(CR[M].unlockLevel)).map((M) => CR[M].name)];
+        let list = x.length > 4 ? `${x.slice(0, 4).join("、")}等 ${x.length} 種` : x.join("、");
+        return `${meta.name}熟練度升到 ${up.lv} 級（${skillTitle(up.lv)}）${x.length ? `，解鎖：${list}` : `！${meta.bonus(up.lv)}`}`;
+      }).join("；");
+    }
     if (ie.current = i, t(i), r > 0) {
-      let p = i.level - r, d = (M) => M > p && M <= i.level, x = [...se.filter((M) => d(Q[M].unlockLevel)).map((M) => `${Q[M].name}種子`), ...ht.filter((M) => d(tt(M).unlockLevel)).map((M) => tt(M).name), ...Je.filter((M) => d(ue[M].unlockLevel)).map((M) => ue[M].name), ...We.filter((M) => d(fe[M].unlockLevel)).map((M) => fe[M].name), ...st.filter((M) => d(K[M].unlockLevel)).map((M) => K[M].name), ...Ie.filter((M) => d(Te(M).unlockLevel)).map((M) => Te(M).name), ...crIds.filter((M) => d(CR[M].unlockLevel)).map((M) => CR[M].name), ...ltIds.filter((M) => d(LT[M].unlockLevel)).map((M) => LT[M].name), ...miscIds.filter((M) => d(ja[M].unlockLevel)).map((M) => ja[M].name)], S = x.length > 4 ? `${x.slice(0, 4).join("、")}等 ${x.length} 種` : x.join("、");
-      D(i.level >= Ga ? `滿級了！${Ga} 級 · ${_f(i)}，體力補滿` : `升級了！現在是 ${i.level} 級${x.length ? `，解鎖：${S}` : ""}，體力補滿`), de(880);
-    } else if (skillUps) {
-      let up = skillUps[skillUps.length - 1], meta = SKILLS.find((s2) => s2.id === up.id);
-      D(`${meta.name}熟練度升到 ${up.lv} 級（${skillTitle(up.lv)}）！${meta.bonus(up.lv)}`), de(1020);
+      D((i.level >= Ga ? `滿級了！${Ga} 級 · ${_f(i)}，體力補滿` : `升級了！現在是 ${i.level} 級，體力補滿`) + (skillText ? `；${skillText}` : "")), de(880);
+    } else if (skillText) {
+      D(skillText), de(1020);
     }
   }
   H.useEffect(() => {
@@ -2750,7 +2806,7 @@ function _h() {
     } else
       window.setTimeout(() => D("歡迎回鄉！田都鋤好了，按「換種子」選種子，用智能手滑過田地連續種"), 600);
     if (ie.current = i, t(i), i.seeds[n] <= 0) {
-      let d = fieldSeedIds.find((x) => i.seeds[x] > 0 && Q[x].unlockLevel <= i.level);
+      let d = fieldSeedIds.find((x) => i.seeds[x] > 0 && Q[x].unlockLevel <= skillLv(i, "farm"));
       if (d)
         c(d);
     }
@@ -2818,7 +2874,7 @@ function _h() {
   }, [e]);
   if (!e || !q)
     return s.jsxs("div", { className: "flex min-h-screen items-center justify-center bg-[var(--bg)] px-6", children: [s.jsx(Oh, { backgroundColor: "var(--bg)" }), s.jsxs("div", { className: "text-center", children: [s.jsx("div", { className: "text-5xl", "aria-hidden": "true", children: "\uD83C\uDF31" }), s.jsx("p", { className: "mt-3 font-bold text-[var(--text)]", children: "正在整理你的田地…" })] })] });
-  let sd = Yt(e.day), ta = Math.floor(e.minute / 60), Fh = Math.floor(e.minute % 60), Ph = `${String(ta).padStart(2, "0")}:${String(Fh).padStart(2, "0")}`, eb = ta < 5 ? "深夜" : ta < 8 ? "清晨" : ta < 12 ? "上午" : ta < 17 ? "午後" : ta < 20 ? "黃昏" : "夜晚", lt = bo[e.questIndex], tn = lt ? lt.check(e) : false, storyProg = storyProgress(e), storyReady = !!(storyProg && storyProg.done && !storyProg.levelLocked), festReady = festivalProgress(e).readyCount > 0, mileReady = mileReadyCount(e) > 0 || cropBadges(e).some((b) => !b.claimed), sc = fieldSeedIds.filter((i) => e.seeds[i] > 0), scAll = se.filter((i) => e.seeds[i] > 0), va = Et(e), { found: Ci, total: Ei } = va;
+  let sd = Yt(e.day), ta = Math.floor(e.minute / 60), Fh = Math.floor(e.minute % 60), Ph = `${String(ta).padStart(2, "0")}:${String(Fh).padStart(2, "0")}`, eb = ta < 5 ? "深夜" : ta < 8 ? "清晨" : ta < 12 ? "上午" : ta < 17 ? "午後" : ta < 20 ? "黃昏" : "夜晚", lt = bo[e.questIndex], tn = lt ? lt.check(e) : false, storyProg = storyProgress(e), storyReady = !!(storyProg && storyProg.done && !storyProg.levelLocked), festReady = festivalProgress(e).readyCount > 0, mileReady = mileReadyCount(e) > 0 || cropBadges(e).some((b) => !b.claimed), sc = fieldSeedIds.filter((i) => e.seeds[i] > 0 && Q[i].unlockLevel <= skillLv(e, "farm")), scAll = se.filter((i) => e.seeds[i] > 0), va = Et(e), { found: Ci, total: Ei } = va;
   function od(i, r) {
     return i.codexCrops[r] ??= { harvested: 0, bestStar: 0, variants: [] }, i.codexCrops[r];
   }
@@ -2826,7 +2882,7 @@ function _h() {
     let p = fieldSeedIds.indexOf(n), d = null;
     for (let x = 1;x <= fieldSeedIds.length; x++) {
       let S = fieldSeedIds[(p + x) % fieldSeedIds.length];
-      if (i.seeds[S] > 0 && Q[S].unlockLevel <= i.level) {
+      if (i.seeds[S] > 0 && Q[S].unlockLevel <= skillLv(i, "farm")) {
         d = S;
         break;
       }
@@ -2842,7 +2898,7 @@ function _h() {
       return false;
     if (i.energy < 1)
       return D("體力不夠了，睡一覺明天再戰"), false;
-    i.energy -= 1, i.seeds[n] -= 1, d.state = "growing", d.crop = n, d.progress = 0, d.watered = i.weather === "rain", d.variant = Sh(i), i.stats.planted += 1, i.proficiency[n] += 1, addSkill(i, "farm", 1);
+    i.energy -= 1, i.seeds[n] -= 1, d.state = "growing", d.crop = n, d.progress = 0, d.watered = i.weather === "rain", d.variant = Sh(i), i.stats.planted += 1, i.proficiency[n] += 1, addSkill(i, "farm", skillGain(Q[n].unlockLevel, 2, 0.18));
     let x = od(i, n);
     if (d.variant !== "normal") {
       if (i.stats.specials += 1, !x.variants.includes(d.variant))
@@ -2882,7 +2938,7 @@ function _h() {
       M += 1;
     if (fa(i.proficiency[x]) >= 4 && Math.random() < 0.15)
       M += 1;
-    if (Math.random() < skillLv(i, "farm") * 0.0025 + (rareEvent(i)?.id === "harvestDay" ? 0.12 : 0))
+    if (Math.random() < skillBonusLv(i, "farm") * 0.0025 + (rareEvent(i)?.id === "harvestDay" ? 0.12 : 0))
       M += 1;
     if (lc(i, M)) {
       if (!p)
@@ -2891,8 +2947,8 @@ function _h() {
     }
     if (!p)
       i.energy -= 1;
-    let z = S === "rainbow" ? 0.32 : S === "golden" ? 0.2 : S === "giant" ? 0.06 : 0, E = gi(fa(i.proficiency[x]) * 0.05 + z + i.upgrades.luck * 0.015 + skillLv(i, "farm") * 0.004 + (rareEvent(i)?.id === "rainbow" ? 0.03 : 0)), _ = zt(i.produce, x);
-    _[E - 1] = (_[E - 1] ?? 0) + M, i.stats.harvested += M, i.proficiency[x] += 3 + (S !== "normal" ? 3 : 0), addSkill(i, "farm", 3);
+    let z = S === "rainbow" ? 0.32 : S === "golden" ? 0.2 : S === "giant" ? 0.06 : 0, E = gi(fa(i.proficiency[x]) * 0.05 + z + i.upgrades.luck * 0.015 + skillBonusLv(i, "farm") * 0.004 + (rareEvent(i)?.id === "rainbow" ? 0.03 : 0)), _ = zt(i.produce, x);
+    _[E - 1] = (_[E - 1] ?? 0) + M, i.stats.harvested += M, i.proficiency[x] += 3 + (S !== "normal" ? 3 : 0), addSkill(i, "farm", skillGain(Q[x].unlockLevel, 6, 0.55));
     let G = od(i, x);
     G.harvested += M, G.bestStar = Math.max(G.bestStar, E);
     let Y = 0;
@@ -2924,7 +2980,7 @@ function _h() {
         if (!r) D(isFruitSeed(n) ? "果樹苗要種在果園，點上方「果園」分頁" : "菌種包要接種在地窖，點上方「地窖」分頁");
         return;
       }
-      if (Q[n].unlockLevel > p.level || p.seeds[n] <= 0) {
+      if (Q[n].unlockLevel > skillLv(p, "farm") || p.seeds[n] <= 0) {
         if (!r)
           u(true);
         return;
@@ -3089,9 +3145,9 @@ function _h() {
       if (x += starAvg * L.qty, S += L.qty, L.kind === "crop")
         d.proficiency[L.id] += 2;
     }
-    let M = S > 0 ? x / S : 1, z = fa(d.stats.cooked * 3), E = Math.min(0.16, d.tools.pot.power * 0.008), _ = Math.min(5, Math.max(1, Math.round(M) + (gi(z * 0.05 + d.upgrades.luck * 0.015 + E + (d.upgrades.cook || 0) * 0.02 + skillLv(d, "cook") * 0.004 + [0, 0.01, 0.02, 0.035][perkLv(d, "韓師傅")]) >= 3 ? 1 : 0))), G = zt(d.dishes, i);
-    let extraDish = Math.random() < skillLv(d, "cook") * 0.003 && !lc(d, 1) ? 1 : 0;
-    G[_ - 1] = (G[_ - 1] ?? 0) + 1 + extraDish, d.stats.cooked += 1, d.codexDishes[i] ??= { cooked: 0, bestStar: 0 }, addSkill(d, "cook", 5);
+    let M = S > 0 ? x / S : 1, z = fa(d.stats.cooked * 3), E = Math.min(0.16, d.tools.pot.power * 0.008), _ = Math.min(5, Math.max(1, Math.round(M) + (gi(z * 0.05 + d.upgrades.luck * 0.015 + E + (d.upgrades.cook || 0) * 0.02 + skillBonusLv(d, "cook") * 0.004 + [0, 0.01, 0.02, 0.035][perkLv(d, "韓師傅")]) >= 3 ? 1 : 0))), G = zt(d.dishes, i);
+    let extraDish = Math.random() < skillBonusLv(d, "cook") * 0.003 && !lc(d, 1) ? 1 : 0;
+    G[_ - 1] = (G[_ - 1] ?? 0) + 1 + extraDish, d.stats.cooked += 1, d.codexDishes[i] ??= { cooked: 0, bestStar: 0 }, addSkill(d, "cook", skillGain(Math.min(vt(i).unlockLevel, skillLv(d, "cook") + 25), 8, 0.65));
     let Y = d.codexDishes[i];
     Y.cooked += 1, Y.bestStar = Math.max(Y.bestStar, _), D(`做好了 ${_} 星${p.name}${extraDish ? "，料理熟練讓你多做了一份！" : ""}，已放進背包`), de(_ >= 4 ? 1180 : 940), Ne(d, Pe(d, p.exp));
   }
@@ -3126,7 +3182,7 @@ function _h() {
     if (!prog)
       return;
     if (prog.levelLocked) {
-      D(`這個冒險任務需要 ${prog.quest.level} 級（目前 ${r.level} 級）`);
+      D(`這個冒險任務需要總等級 ${prog.quest.level} 級（目前 ${r.level} 級）`);
       return;
     }
     if (!prog.done) {
@@ -3214,7 +3270,7 @@ function _h() {
     let result = doFarmPlant(d, target, selectedId, kind, substrate || "soil");
     if (result.error === "energy") { D("體力不夠了，睡一覺明天再戰"); return; }
     if (result.error === "seed") { D(`${Q[selectedId].name}${kind === "orchard" ? "苗" : "菌種包"}用完了，去種子店補貨吧`); return; }
-    if (result.error === "locked") { D(`${Q[selectedId].name}需要 ${Q[selectedId].unlockLevel} 級才能種（目前 ${r.level} 級）`); return; }
+    if (result.error === "locked") { D(`${Q[selectedId].name}需要種田熟練 ${Q[selectedId].unlockLevel} 級才能種（目前種田熟練 ${skillLv(r, "farm")} 級）`); return; }
     if (result.error === "substrate") { D("基質材料不足，換一種基質，或去野外探索收集木材、種小麥稻米玉米"); return; }
     let special = result.variant !== "normal" && window.matchMedia("(min-width: 40rem)").matches;
     if (kind === "orchard") {
@@ -3261,20 +3317,20 @@ function _h() {
     let d = Se(r);
     ensureFestival(d);
     if (season === 0) {
-      let pool = flowerSeedIds.filter((id) => Q[id].unlockLevel <= d.level);
+      let pool = flowerSeedIds.filter((id) => Q[id].unlockLevel <= skillLv(d, "farm"));
       let seed = pool[Math.floor(Math.random() * pool.length)] || "cabbage";
       d.seeds[seed] += 5 * qty;
       itemText = `，花祭限定：${Q[seed].name}種子 ×${5 * qty}`;
     } else if (season === 1) {
       if (lc(d, 3 * qty)) { D("倉庫快滿了，先去背包處理再來領活動獎勵"); return; }
-      let pool = st.filter((id) => K[id].unlockLevel <= d.level).sort((a, b) => K[b].unlockLevel - K[a].unlockLevel);
+      let pool = st.filter((id) => K[id].unlockLevel <= skillLv(d, "explore")).sort((a, b) => K[b].unlockLevel - K[a].unlockLevel);
       let bait = pool[0] || "worm";
       d.baits[bait] += 3 * qty;
       if (!d.codexBaits.includes(bait)) d.codexBaits.push(bait);
       itemText = `，釣魚大賽限定：${K[bait].name} ×${3 * qty}`;
     } else if (season === 2) {
       if (lc(d, qty)) { D("倉庫快滿了，先去背包處理再來領活動獎勵"); return; }
-      let pool = ltIds.filter((id) => LT[id].grade >= 1 && LT[id].unlockLevel <= d.level);
+      let pool = ltIds.filter((id) => LT[id].grade >= 1 && LT[id].unlockLevel <= skillLv(d, skillForKind("loot", id)));
       let loot = pool[Math.floor(Math.random() * pool.length)];
       if (loot) {
         for (let n = 0; n < qty; n++) addLoot(d, loot);
@@ -3282,7 +3338,7 @@ function _h() {
       }
     } else {
       if (lc(d, 2 * qty)) { D("倉庫快滿了，先去背包處理再來領活動獎勵"); return; }
-      let pool = miscIds.filter((id) => ja[id].unlockLevel <= d.level);
+      let pool = miscIds.filter((id) => ja[id].unlockLevel <= skillLv(d, "craft"));
       let mat = pool[Math.floor(Math.random() * pool.length)] || "nail";
       d.misc[mat] += 2 * qty;
       if (!d.codexMisc.includes(mat)) d.codexMisc.push(mat);
@@ -3299,7 +3355,7 @@ function _h() {
     let z = zones.find((x) => x.id === id);
     if (!z) return;
     if (!zoneUnlocked(r, z)) {
-      D(`${z.name}尚未解鎖：需要 ${z.lv} 級${z.tool ? `與${Wt[z.tool]}威力 ${z.power}` : ""}${z.rodTier ? `與釣竿材質 ${z.rodTier} 階` : ""}（目前 ${r.level} 級）`);
+      D(`${z.name}尚未解鎖：需要${skillName(z.skill)}熟練 ${z.lv} 級${z.tool ? `與${Wt[z.tool]}威力 ${z.power}` : ""}${z.rodTier ? `與釣竿材質 ${z.rodTier} 階` : ""}（目前${skillName(z.skill)}熟練 ${skillLv(r, z.skill)} 級）`);
       return;
     }
     if (kind === "fish" && (X === "waiting" || X === "bite")) { D("先把這一竿拉完，再換釣魚地點"); return; }
@@ -3324,8 +3380,8 @@ function _h() {
   function bd(i, r, p, zoneTiers) {
     // 只採得到目前地區的木材／石材階級；地區內下一階未解鎖的，低機率越級採到
     let tiers = [...zoneTiers].sort((a, b) => a - b);
-    let unlocked = tiers.filter((G) => Jl[G] <= i.level);
-    let next = tiers.find((G) => Jl[G] > i.level);
+    let unlocked = tiers.filter((G) => Jl[G] <= skillLv(i, "explore"));
+    let next = tiers.find((G) => Jl[G] > skillLv(i, "explore"));
     let M = Math.min(0.03, 0.01 + p * 0.001 + i.upgrades.luck * 0.0005);
     if (unlocked.length === 0)
       return { tier: tiers[0] ?? 0, early: false };
@@ -3350,8 +3406,8 @@ function _h() {
   function pb(i, r, p, zone) {
     // 只拿得到目前地區清單上的魚餌；地區內下一種未解鎖的，低機率越級拿到
     let pool = zoneBaits(r, zone);
-    let unlocked = pool.filter((E) => K[E].unlockLevel <= i.level);
-    let next = pool.find((E) => K[E].unlockLevel > i.level);
+    let unlocked = pool.filter((E) => K[E].unlockLevel <= skillLv(i, "explore"));
+    let next = pool.find((E) => K[E].unlockLevel > skillLv(i, "explore"));
     let M = Math.min(0.03, 0.01 + i.upgrades.gather * 0.001 + i.upgrades.luck * 0.0005);
     if (unlocked.length === 0)
       return { bait: pool[0], early: false };
@@ -3379,8 +3435,8 @@ function _h() {
     }
     setWildAnim({ kind: i, id: Date.now() + Math.random() });
     let x = Se(r);
-x.energy -= d, x.stats.gathered += 1, addSkill(x, "explore", 3);
-let S = x.upgrades.gather, M = 1 + Math.min(p, 24) * 0.06 + S * 0.18 + zone.tier * 0.35 + skillLv(x, "explore") * 0.02, z = "", E = false, _ = false, G = () => {
+x.energy -= d, x.stats.gathered += 1, addSkill(x, "explore", skillGain(zone.lv, 9, 1));
+let S = x.upgrades.gather, M = 1 + Math.min(p, 24) * 0.06 + S * 0.18 + zone.tier * 0.35 + skillBonusLv(x, "explore") * 0.02, z = "", E = false, _ = false, G = () => {
       let L = pb(x, i, M, zone);
       if (_ = L.early, x.baits[L.bait] += 1, !x.codexBaits.includes(L.bait))
         x.codexBaits.push(L.bait), E = true;
@@ -3411,14 +3467,14 @@ let be = We[L.tier];
       G();
     let lootText = "";
 let evId = rareEvent(x)?.id;
-let lootChance = 0.3 + (x.upgrades.explore || 0) * 0.02 + zone.loot + skillLv(x, "explore") * 0.0035 + [0, 0.02, 0.04, 0.07][perkLv(x, "小青")] + (evId === "mushroom"? 0.15: evId === "meteor" || evId === "aurora"? 0.08: 0);
+let lootChance = 0.3 + (x.upgrades.explore || 0) * 0.02 + zone.loot + skillBonusLv(x, "explore") * 0.0035 + [0, 0.02, 0.04, 0.07][perkLv(x, "小青")] + (evId === "mushroom"? 0.15: evId === "meteor" || evId === "aurora"? 0.08: 0);
 let gradeMult = zone.grade * (evId === "meteor" || evId === "aurora" || evId === "mushroom"? 1.5: 1);
 if (!lc(x, 1) && Math.random() < lootChance) {
 let lootId = pickLoot(x, i, gradeMult);
 if (lootId) {
 let isNew = addLoot(x, lootId);
 lootText = `，還發現了探索雜物「${LT[lootId].name}」${isNew? "（圖鑑新增！）": ""}`;
-if (!lc(x, 1) && Math.random() < skillLv(x, "explore") * 0.002) {
+if (!lc(x, 1) && Math.random() < skillBonusLv(x, "explore") * 0.002) {
 let lootId2 = pickLoot(x, i, gradeMult);
 if (lootId2) {
 let isNew2 = addLoot(x, lootId2);
@@ -3452,7 +3508,7 @@ Xf(`${i === "dig"? "挖土": i === "chop"? "砍樹": "敲石頭"}得到：${z}${
     if (p.energy -= 1, r !== "none")
       p.baits[r] -= 1;
     Ne(p), Si(null), Sl(r === "none"? `在${curFishZone(p).name}空鉤下水，魚兒興趣缺缺…`: `在${curFishZone(p).name}掛上${K[r].name}，靜靜等魚上鉤…`), Ge("waiting"), de(560), zi();
-    let d = (1400 + Math.random() * 2600) * Math.max(0.55, 1 - skillLv(p, "fish") * 0.005 - (rareEvent(p)?.id === "fishRun"? 0.25: 0));
+    let d = (1400 + Math.random() * 2600) * Math.max(0.55, 1 - skillBonusLv(p, "fish") * 0.005 - (rareEvent(p)?.id === "fishRun"? 0.25: 0));
     ic.current.push(window.setTimeout(() => {
       Ge("bite"), Sl("浮標沉下去了！快按拉竿！"), de(1180);
       let x = 900 + Math.min(ie.current?.tools.rod.power ?? 1, 20) * 60;
@@ -3471,7 +3527,7 @@ Xf(`${i === "dig"? "挖土": i === "chop"? "砍樹": "敲石頭"}得到：${z}${
       return;
     }
     let r = U === "none"? null: K[U], p = Yt(i.day), d = ta >= 19 || ta < 5, x = i.tools.rod, S = Fe(x), M = Math.max(x.wood? Ya(x.wood).tier: 0, x.stone? Qa(x.stone).tier: 0), fzone = curFishZone(i), zoneFish = zoneSlice(ht, FISH_ZONES, fzone), fev = rareEvent(i)?.id, z = 0, E = zoneFish.map((ln) => {
-      let gt = tt(ln), Xt = gt.weight * (gt.unlockLevel <= i.level ? 1 : gt.unlockLevel <= i.level + 15 ? 0.01 : 0.0004);
+      let gt = tt(ln), fishSkill = skillLv(i, "fish"), Xt = gt.weight * (gt.unlockLevel <= fishSkill ? 1 : gt.unlockLevel <= fishSkill + 15 ? 0.01 : 0.0004);
       if (Xt *= gt.seasons === null ? 1 : gt.seasons.includes(p) ? 2.2 : 0.22, Xt *= gt.weatherPref === null ? 1 : gt.weatherPref === i.weather ? 1.9 : 0.45, gt.night)
         Xt *= d ? 3 : 0.12;
       if (!r)
@@ -3488,7 +3544,7 @@ Xt *= gt.tier < 60? fzone.low: gt.tier < 200? fzone.mid: fzone.high;
 if (fzone.boostSeason != null && gt.seasons && gt.seasons.includes(fzone.boostSeason))
 Xt *= fzone.seasonBoost || 1.8;
 if (gt.tier >= 60)
-Xt *= (1 + i.upgrades.fishing * 0.12) * fzone.rare * (1 + skillLv(i, "fish") * 0.012) * [1, 1.08, 1.16, 1.3][perkLv(i, "阿海")] * (p === 1? 1.15: 1) * (fev === "fishRun" || fev === "meteor"? 1.35: 1);
+Xt *= (1 + i.upgrades.fishing * 0.12) * fzone.rare * (1 + skillBonusLv(i, "fish") * 0.012) * [1, 1.08, 1.16, 1.3][perkLv(i, "阿海")] * (p === 1? 1.15: 1) * (fev === "fishRun" || fev === "meteor"? 1.35: 1);
       return z += Xt, Xt;
     }), _ = Math.random() * z, G = "crucian";
     for (let ln = 0;ln < zoneFish.length; ln++)
@@ -3501,11 +3557,11 @@ Xt *= (1 + i.upgrades.fishing * 0.12) * fzone.rare * (1 + skillLv(i, "fish") * 0
       Si(null), Sl(`釣到了${Y.name}，但倉庫滿了，只好放牠回池塘…先去背包處理或擴建倉庫`), Ge("idle"), de(300);
       return;
     }
-    let L = gi((r? r.starBoost: 0) + i.upgrades.fishing * 0.02 + i.upgrades.luck * 0.01 + Math.min(x.power, 30) * 0.004 + skillLv(i, "fish") * 0.004 + fzone.star), be = Math.round((Y.sizeMin + Math.random() * (Y.sizeMax - Y.sizeMin)) * (0.85 + L * 0.07)), Zt = Se(i), Ad = zt(Zt.fish, G);
-    Ad[L - 1] = (Ad[L - 1]?? 0) + 1, Zt.stats.fishCaught += 1, Zt.codexFish[G]??= { caught: 0, bestStar: 0, bestSize: 0}, addSkill(Zt, "fish", 4 + Math.floor(Y.tier / 60));
+    let L = gi((r? r.starBoost: 0) + i.upgrades.fishing * 0.02 + i.upgrades.luck * 0.01 + Math.min(x.power, 30) * 0.004 + skillBonusLv(i, "fish") * 0.004 + fzone.star), be = Math.round((Y.sizeMin + Math.random() * (Y.sizeMax - Y.sizeMin)) * (0.85 + L * 0.07)), Zt = Se(i), Ad = zt(Zt.fish, G);
+    Ad[L - 1] = (Ad[L - 1]?? 0) + 1, Zt.stats.fishCaught += 1, Zt.codexFish[G]??= { caught: 0, bestStar: 0, bestSize: 0}, addSkill(Zt, "fish", skillGain(Y.unlockLevel, 8, 0.65));
     let an = Zt.codexFish[G], kb = an.caught === 0;
     let lootText = "";
-    if (!lc(Zt, 1) && Math.random() < 0.18 + (Zt.upgrades.explore || 0) * 0.015 + fzone.loot + skillLv(Zt, "explore") * 0.002 + (fev === "meteor"? 0.08: 0)) {
+    if (!lc(Zt, 1) && Math.random() < 0.18 + (Zt.upgrades.explore || 0) * 0.015 + fzone.loot + skillBonusLv(Zt, "explore") * 0.002 + (fev === "meteor"? 0.08: 0)) {
 let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
       if (lootId) {
         let isNew = addLoot(Zt, lootId);
@@ -3526,8 +3582,8 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
       return;
     }
     let d = Ef(i, p + 1);
-    if (r.level < d.level) {
-      D(`${d.tier} 階${Wt[i]}需要 ${d.level} 級才能做（目前 ${r.level} 級）`);
+    if (skillLv(r, "craft") < d.level) {
+      D(`${d.tier} 階${Wt[i]}需要製作熟練 ${d.level} 級才能做（目前製作熟練 ${skillLv(r, "craft")} 級）`);
       return;
     }
     if (r.energy < 1) {
@@ -3542,9 +3598,9 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
     let x = Se(r);
     if (x.energy -= 1, x.woods[d.wood] -= d.woodQty, x.stones[d.stone] -= d.stoneQty, x.tools[i] = { wood: d.wood, stone: d.stone, power: d.power }, !x.codexTools[i].includes(d.tier))
       x.codexTools[i].push(d.tier);
-    let savedTool = Math.random() < skillLv(x, "craft") * 0.004 + [0, 0.02, 0.04, 0.07][perkLv(x, "阿木")];
+    let savedTool = Math.random() < skillBonusLv(x, "craft") * 0.004 + [0, 0.02, 0.04, 0.07][perkLv(x, "阿木")];
     if (savedTool) x.woods[d.wood] += 1;
-    x.stats.crafted += 1, addSkill(x, "craft", 6), D(`製作完成：${Ft(i, x.tools[i])}（${d.tier} 階，威力 ${d.power}）${savedTool ? "，製作熟練省下 1 份木材" : ""}`), de(900), Ne(x, Pe(x, 8));
+    x.stats.crafted += 1, addSkill(x, "craft", skillGain(d.level, 10, 0.8)), D(`製作完成：${Ft(i, x.tools[i])}（${d.tier} 階，威力 ${d.power}）${savedTool ? "，製作熟練省下 1 份木材" : ""}`), de(900), Ne(x, Pe(x, 8));
   }
   function gb(i, r, p) {
     let d = ie.current;
@@ -3566,9 +3622,9 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
     let z = Fe(S.tools[i]);
     if (!S.codexTools[i].includes(z))
       S.codexTools[i].push(z);
-    let savedRod = Math.random() < skillLv(S, "craft") * 0.004 + [0, 0.02, 0.04, 0.07][perkLv(S, "阿木")];
+    let savedRod = Math.random() < skillBonusLv(S, "craft") * 0.004 + [0, 0.02, 0.04, 0.07][perkLv(S, "阿木")];
     if (savedRod) S.woods[r] += 1;
-    S.stats.crafted += 1, addSkill(S, "craft", 6), D(`製作完成：${Ft(i, S.tools[i])}（威力 ${M}）${savedRod ? "，製作熟練省下 1 份木材" : ""}`), de(900), Ne(S, Pe(S, 8));
+    S.stats.crafted += 1, addSkill(S, "craft", skillGain(Jl[z] || 1, 10, 0.8)), D(`製作完成：${Ft(i, S.tools[i])}（威力 ${M}）${savedRod ? "，製作熟練省下 1 份木材" : ""}`), de(900), Ne(S, Pe(S, 8));
   }
   function vd(i) {
     let r = ie.current;
@@ -3577,8 +3633,8 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
     let mat = ja[i];
     if (!mat)
       return;
-    if (mat.unlockLevel > r.level) {
-      D(`${mat.name}需要 ${mat.unlockLevel} 級才能製作（目前 ${r.level} 級）`);
+    if (mat.unlockLevel > skillLv(r, "craft")) {
+      D(`${mat.name}需要製作熟練 ${mat.unlockLevel} 級才能製作（目前製作熟練 ${skillLv(r, "craft")} 級）`);
       return;
     }
     if (r.energy < 1) {
@@ -3600,7 +3656,7 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
     p.energy -= 1;
     for (let ing of mat.recipe)
       consumeItem(p, ing.kind, ing.id, ing.qty);
-    let savedMat = Math.random() < skillLv(p, "craft") * 0.004 + [0, 0.02, 0.04, 0.07][perkLv(p, "阿木")];
+    let savedMat = Math.random() < skillBonusLv(p, "craft") * 0.004 + [0, 0.02, 0.04, 0.07][perkLv(p, "阿木")];
     if (savedMat) {
       let ing0 = mat.recipe[0];
       if (ing0.kind === "wood") p.woods[ing0.id] += 1;
@@ -3609,12 +3665,12 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
       else if (ing0.kind === "material") p.misc[ing0.id] += 1;
       else savedMat = false;
     }
-    let extraMat = Math.random() < skillLv(p, "craft") * 0.003 && !lc(p, 1) ? 1 : 0;
+    let extraMat = Math.random() < skillBonusLv(p, "craft") * 0.003 && !lc(p, 1) ? 1 : 0;
     p.misc[i] += mat.outQty + extraMat;
     let isNew = !p.codexMisc.includes(i);
     if (isNew)
       p.codexMisc.push(i);
-    p.stats.crafted += 1, addSkill(p, "craft", 4), D(`做好了${mat.name} ×${mat.outQty + extraMat}${extraMat ? "（製作熟練多產一份）" : ""}${savedMat ? "，並省下一份材料" : ""}，已放進背包${isNew ? "（圖鑑新增！）" : ""}`), de(760), Ne(p, Pe(p, 4 + Math.floor(mat.unlockLevel / 20)));
+    p.stats.crafted += 1, addSkill(p, "craft", skillGain(mat.unlockLevel, 8, 0.65)); D(`做好了${mat.name} ×${mat.outQty + extraMat}${extraMat ? "（製作熟練多產一份）" : ""}${savedMat ? "，並省下一份材料" : ""}，已放進背包${isNew ? "（圖鑑新增！）" : ""}`), de(760), Ne(p, Pe(p, 4 + Math.floor(mat.unlockLevel / 20)));
   }
   function craftItem(i) {
     let r = ie.current;
@@ -3623,8 +3679,8 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
     let item = CR[i];
     if (!item)
       return;
-    if (item.unlockLevel > r.level) {
-      D(`${item.name}需要 ${item.unlockLevel} 級才能製作（目前 ${r.level} 級）`);
+    if (item.unlockLevel > skillLv(r, "craft")) {
+      D(`${item.name}需要製作熟練 ${item.unlockLevel} 級才能製作（目前製作熟練 ${skillLv(r, "craft")} 級）`);
       return;
     }
     if (r.energy < 1) {
@@ -3646,7 +3702,7 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
     p.energy -= 1;
     for (let ing of item.recipe)
       consumeItem(p, ing.kind, ing.id, ing.qty);
-    let savedCraft = Math.random() < skillLv(p, "craft") * 0.004 + [0, 0.02, 0.04, 0.07][perkLv(p, "阿木")];
+    let savedCraft = Math.random() < skillBonusLv(p, "craft") * 0.004 + [0, 0.02, 0.04, 0.07][perkLv(p, "阿木")];
     if (savedCraft) {
       let ing0 = item.recipe[0];
       if (ing0.kind === "wood") p.woods[ing0.id] += 1;
@@ -3655,13 +3711,13 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
       else if (ing0.kind === "material") p.misc[ing0.id] += 1;
       else savedCraft = false;
     }
-    let extraCraft = Math.random() < skillLv(p, "craft") * 0.003 && !lc(p, 1) ? 1 : 0;
+    let extraCraft = Math.random() < skillBonusLv(p, "craft") * 0.003 && !lc(p, 1) ? 1 : 0;
     p.crafted[i] = (p.crafted[i] || 0) + 1 + extraCraft;
     let isNew = !p.codexCrafted.includes(i);
     if (isNew)
       p.codexCrafted.push(i);
     p.stats.crafted += 1, p.stats.craftedItems = (p.stats.craftedItems || 0) + 1;
-    addSkill(p, "craft", 5), D(`製作完成：${item.name}${extraCraft ? " ×2（製作熟練多做一份！）" : ""}${savedCraft ? "，並省下一份材料" : ""}，已放進背包${isNew ? "（圖鑑新增！）" : ""}`), de(900), Ne(p, Pe(p, item.exp + (p.upgrades.craft || 0) * 2));
+    addSkill(p, "craft", skillGain(item.unlockLevel, 8, 0.65)), D(`製作完成：${item.name}${extraCraft ? " ×2（製作熟練多做一份！）" : ""}${savedCraft ? "，並省下一份材料" : ""}，已放進背包${isNew ? "（圖鑑新增！）" : ""}`), de(900), Ne(p, Pe(p, item.exp + (p.upgrades.craft || 0) * 2));
   }
   function gd(i) {
     let r = i.warehouseCrafts;
@@ -3694,15 +3750,15 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
       if (x.stones[z] -= E, M -= E, M <= 0)
         break;
     }
-    x.misc.nail -= r.nail, x.misc.screw -= r.screw, x.warehouseCrafts += 1, x.stats.crafted += 1, addSkill(x, "craft", 6), D(`倉庫擴大了！容量變成 ${da(x)}`), de(920), Ne(x, Pe(x, 15));
+    x.misc.nail -= r.nail, x.misc.screw -= r.screw, x.warehouseCrafts += 1, x.stats.crafted += 1, addSkill(x, "craft", skillGain(20 + x.warehouseCrafts * 10, 10, 0.8)), D(`倉庫擴大了！容量變成 ${da(x)}`), de(920), Ne(x, Pe(x, 15));
   }
   function yb(i) {
     let r = ie.current;
     if (!r)
       return;
     let p = Te(i);
-    if (p.unlockLevel > r.level) {
-      D(`${p.name}需要 ${p.unlockLevel} 級才能購買（目前 ${r.level} 級）`);
+    if (p.unlockLevel > skillLv(r, "ranch")) {
+      D(`${p.name}需要養殖熟練 ${p.unlockLevel} 級才能購買（目前養殖熟練 ${skillLv(r, "ranch")} 級）`);
       return;
     }
     if (r.animals.length >= ma(r)) {
@@ -3715,7 +3771,7 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
       return;
     }
     let d = Se(r);
-    d.coins -= animalPrice, addSkill(d, "ranch", 5), d.animals.push({ uid: d.nextAnimalUid, speciesId: i, affection: 0, fedDay: 0, pettedDay: 0, brushedDay: 0, lastFedFavorite: false, pendingStars: [0, 0, 0, 0, 0], ageDays: 0 }), d.nextAnimalUid += 1, d.stats.animalsBought += 1;
+    d.coins -= animalPrice, addSkill(d, "ranch", skillGain(p.unlockLevel, 14, 0.6)), d.animals.push({ uid: d.nextAnimalUid, speciesId: i, affection: 0, fedDay: 0, pettedDay: 0, brushedDay: 0, lastFedFavorite: false, pendingStars: [0, 0, 0, 0, 0], ageDays: 0 }), d.nextAnimalUid += 1, d.stats.animalsBought += 1;
     let x = !d.codexAnimals.includes(i);
     if (x)
       d.codexAnimals.push(i);
@@ -3743,7 +3799,7 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
     if (r === "brush")
       M.energy -= 1;
     let E = qa(z);
-    if (z.affection = Math.min(100, z.affection + (r === "pet" ? 4 : 6) + Math.floor(skillLv(M, "ranch") / 15)), addSkill(M, "ranch", 2), r === "pet")
+    if (z.affection = Math.min(100, z.affection + (r === "pet" ? 4 : 6) + Math.floor(skillBonusLv(M, "ranch") / 15)), addSkill(M, "ranch", skillGain(x.unlockLevel, 8, 0.45)), r === "pet")
       z.pettedDay = M.day;
     else
       z.brushedDay = M.day;
@@ -3776,7 +3832,7 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
       return;
     S.energy -= 1, wl(zt(S.produce, r), 1);
     let z = x.favoriteCrop === r, E = qa(M);
-    M.affection = Math.min(100, M.affection + (z ? 10 : 5) + Math.floor(skillLv(S, "ranch") / 15)), M.fedDay = S.day, M.lastFedFavorite = z, S.stats.animalCare += 1, addSkill(S, "ranch", 3);
+    M.affection = Math.min(100, M.affection + (z ? 10 : 5) + Math.floor(skillBonusLv(S, "ranch") / 15)), M.fedDay = S.day, M.lastFedFavorite = z, S.stats.animalCare += 1, addSkill(S, "ranch", skillGain(x.unlockLevel, 8, 0.45));
     let _ = qa(M);
     h(null), D(z ? `${Q[r].name}是${x.name}的最愛！好感大提升（${_} 心），明天產的${x.productName}品質會更好` : `餵${x.name}吃了${Q[r].name}（好感 ${_} 心${_ > E ? "，升級了" : ""}），明天會產${x.productName}`), de(820), Ne(S, Pe(S, 3));
   }
@@ -3793,37 +3849,38 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
       D(`倉庫裝不下 ${d} 份畜產品（${Il(r)}/${da(r)}），先去背包處理或擴建倉庫`);
       return;
     }
-    let x = Se(r), S = 0;
+    let x = Se(r), S = 0, ranchXp = 0;
     for (let M of x.animals) {
       if (i !== null && M.uid !== i)
         continue;
       let z = zt(x.animalProducts, M.speciesId);
+      ranchXp += le(M.pendingStars) * skillGain(Te(M.speciesId).unlockLevel, 5, 0.35);
       for (let E = 0;E < 5; E++)
         z[E] = (z[E] ?? 0) + (M.pendingStars[E] ?? 0), S += M.pendingStars[E] ?? 0, M.pendingStars[E] = 0;
     }
-    x.stats.productsCollected += S, addSkill(x, "ranch", Math.min(10, S)), D(`收取了 ${S} 份畜產品，已放進背包`), de(940), Ne(x, Pe(x, Math.min(30, S * 3)));
+    x.stats.productsCollected += S, addSkill(x, "ranch", ranchXp), D(`收取了 ${S} 份畜產品，已放進背包`), de(940), Ne(x, Pe(x, Math.min(30, S * 3)));
   }
   function Uo(i) {
     let r = ie.current;
     if (!r || r.animals.length === 0)
       return;
-    let p = Se(r), d = 0;
+    let p = Se(r), d = 0, ranchXp = 0;
     for (let x of p.animals)
       if (i === "pet" && x.pettedDay !== p.day)
-        x.pettedDay = p.day, x.affection = Math.min(100, x.affection + 4), d += 1;
+        x.pettedDay = p.day, x.affection = Math.min(100, x.affection + 4), d += 1, ranchXp += skillGain(Te(x.speciesId).unlockLevel, 8, 0.45);
       else if (i === "brush" && x.brushedDay !== p.day && p.energy >= 1)
-        p.energy -= 1, x.brushedDay = p.day, x.affection = Math.min(100, x.affection + 6), d += 1;
+        p.energy -= 1, x.brushedDay = p.day, x.affection = Math.min(100, x.affection + 6), d += 1, ranchXp += skillGain(Te(x.speciesId).unlockLevel, 8, 0.45);
       else if (i === "feed" && x.fedDay !== p.day && p.energy >= 1) {
         let S = Te(x.speciesId), M = le(p.produce[S.favoriteCrop]) > 0 ? S.favoriteCrop : se.filter((z) => le(p.produce[z]) > 0).sort((z, E) => Q[z].sellPrice - Q[E].sellPrice)[0];
         if (!M)
           break;
-        p.energy -= 1, wl(zt(p.produce, M), 1), x.fedDay = p.day, x.lastFedFavorite = M === S.favoriteCrop, x.affection = Math.min(100, x.affection + (x.lastFedFavorite ? 10 : 5)), d += 1;
+        p.energy -= 1, wl(zt(p.produce, M), 1), x.fedDay = p.day, x.lastFedFavorite = M === S.favoriteCrop, x.affection = Math.min(100, x.affection + (x.lastFedFavorite ? 10 : 5)), d += 1, ranchXp += skillGain(S.unlockLevel, 8, 0.45);
       }
     if (d === 0) {
       D(i === "feed" ? "沒有可餵食的動物，或背包裡沒有農作物／體力不夠" : `今天已經全部${i === "pet" ? "撫摸" : "刷洗"}過了`);
       return;
     }
-    p.stats.animalCare += d, addSkill(p, "ranch", d * 2), D(i === "feed" ? `餵食了 ${d} 隻動物，明天等著收畜產品吧` : `${i === "pet" ? "撫摸" : "刷洗"}了 ${d} 隻動物，好感提升`), de(840), Ne(p, Pe(p, d * 2));
+    p.stats.animalCare += d, addSkill(p, "ranch", ranchXp), D(i === "feed" ? `餵食了 ${d} 隻動物，明天等著收畜產品吧` : `${i === "pet" ? "撫摸" : "刷洗"}了 ${d} 隻動物，好感提升`), de(840), Ne(p, Pe(p, d * 2));
   }
   function jt(i) {
     if (i === "cook" || i === "craft" || i === "codex" || i === "skills" || i === "upgrade")
@@ -3839,7 +3896,7 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
     let cat = isFlowerSeed(i) ? "flower" : isFruitSeed(i) ? "orchard" : isMushroomSeed(i) ? "cellar" : "crop";
     if (shopCat !== cat)
       return false;
-    if (Ao && Q[i].unlockLevel > e.level)
+    if (Ao && Q[i].unlockLevel > skillLv(e, "farm"))
       return false;
     if (To && !Q[i].name.includes(To.trim()))
       return false;
@@ -3898,7 +3955,7 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
     return true;
   }), Nb = [["cook", "料理"], ["craft", "製作"], ["codex", "圖鑑"], ["skills", "熟練"], ["upgrade", "增量"]], kd = k === "cook" || k === "craft" || k === "codex" || k === "skills" || k === "upgrade", oc = k === "orders" || k === "quests" || k === "story" || k === "villagers", Md = k === "fishing" || k === "wild" || k === "shop" || k === "animalShop", Td = Ie.filter((i) => {
     let r = Te(i);
-    if (g && r.unlockLevel > e.level)
+    if (g && r.unlockLevel > skillLv(e, "ranch"))
       return false;
     if (Z !== "all" && r.type !== Z)
       return false;
@@ -3937,20 +3994,20 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
     let r = Te(i.speciesId), p = qa(i), d = le(i.pendingStars), x = i.fedDay === e.day, S = i.pettedDay === e.day, M = i.brushedDay === e.day;
     return s.jsxs("li", { className: "rounded-2xl bg-[var(--surface2)]/60 px-3.5 py-3", children: [s.jsxs("div", { className: "flex items-center gap-3", children: [s.jsx("span", { className: "h-14 w-14 shrink-0", children: s.jsx(wi, { species: i.speciesId }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsx("strong", { className: "font-display text-base", children: r.name }), s.jsxs("span", { className: "text-sm font-bold text-[var(--dim)]", children: [" · ", fo[r.type], " · 來穀倉 ", i.ageDays, " 天"] }), s.jsxs("span", { className: "block text-sm", "aria-label": `好感 ${p} 心，最高十心`, children: [s.jsx("span", { className: "text-[#e84a6f]", children: "♥".repeat(p) }), s.jsx("span", { className: "text-[var(--border)]", children: "♥".repeat(10 - p) }), s.jsxs("span", { className: "ml-1 text-xs font-black text-[var(--dim)]", children: [p, "/10 心"] })] }), s.jsxs("span", { className: "block text-sm font-bold text-[var(--dim)]", children: [x ? `今天吃飽了，明天產${r.productName}` : `今天還沒餵食，餵了明天才產${r.productName}`, d > 0 ? ` · 待收取 ${d} 份` : ""] })] }), d > 0 && s.jsxs("span", { className: "relative h-11 w-11 shrink-0", children: [s.jsx(xo, { species: i.speciesId }), s.jsx("span", { className: "absolute -right-1 -top-1 rounded-full bg-[var(--tomato)] px-1.5 text-[11px] font-black text-white", children: d })] })] }), s.jsxs("div", { className: "mt-2 flex flex-wrap gap-1.5", children: [s.jsx("button", { type: "button", "aria-label": `撫摸${r.name}${S ? "，今天已撫摸" : ""}`, onClick: () => xd(i.uid, "pet"), className: `rounded-full px-3.5 py-1.5 text-sm font-black active:scale-95 ${S ? "bg-[var(--surface2)] text-[var(--dim)]" : "bg-[#f6d7e0] text-[#a03d5c]"}`, children: S ? "已撫摸" : "撫摸" }), s.jsx("button", { type: "button", "aria-label": `刷洗${r.name}${M ? "，今天已刷洗" : "，消耗 1 體力"}`, onClick: () => xd(i.uid, "brush"), className: `rounded-full px-3.5 py-1.5 text-sm font-black active:scale-95 ${M ? "bg-[var(--surface2)] text-[var(--dim)]" : "bg-[#d7e8f6] text-[#2e5a7a]"}`, children: M ? "已刷洗" : "刷洗" }), s.jsx("button", { type: "button", "aria-label": `餵食${r.name}${x ? "，今天已餵食" : "，選擇農作物"}`, onClick: () => x ? D(`${r.name}今天已經吃飽了，明天會產${r.productName}`) : h(i.uid), className: `rounded-full px-3.5 py-1.5 text-sm font-black active:scale-95 ${x ? "bg-[var(--surface2)] text-[var(--dim)]" : "bg-[#dcefd2] text-[#2f6b24]"}`, children: x ? "已餵食" : "餵食" }), d > 0 && s.jsxs("button", { type: "button", "aria-label": `收取${r.name}的 ${d} 份${r.productName}`, onClick: () => yd(i.uid), className: "rounded-full bg-[var(--tomato)] px-3.5 py-1.5 text-sm font-black text-white active:scale-95", children: ["收取", r.productName, " ×", d] })] })] }, i.uid);
   }) })] })] }), k === "fishing" && s.jsxs("section", { "aria-label": "釣魚", className: "mx-auto w-full max-w-3xl px-3 pb-4 pt-2 sm:px-4", children: [s.jsxs("div", { className: "relative h-44 overflow-hidden rounded-2xl border-2 border-[var(--border)] shadow-sm sm:h-56", children: [s.jsx(Ah, { phase: X }), s.jsxs("div", { className: "absolute left-3 top-2.5 rounded-lg bg-[#1d4e63]/85 px-2.5 py-1 text-sm font-black text-[#e6f5fb] shadow", children: [curFishZone(e).name + " · ", Ft("rod", e.tools.rod)] }), s.jsxs("div", { className: "absolute right-3 top-2.5 rounded-full bg-black/35 px-2.5 py-1 text-xs font-bold text-white", children: [Fn[sd], "天 · ", Pn[e.weather], ta >= 19 || ta < 5 ? " · 夜晚" : ""] })] }), s.jsx("div", { className: "mt-2.5 flex min-h-16 items-center rounded-2xl bg-[var(--surface)] px-3 py-2 shadow-sm", role: "status", "aria-live": "polite", children: X === "result" && Xa ? s.jsxs("div", { className: "flex items-center gap-3", children: [s.jsx("span", { className: "pop-in h-12 w-12 shrink-0", children: s.jsx(xi, { fish: Xa.fish }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsxs("strong", { className: "font-display text-base font-black", children: ["釣到", bi(Xa.fish), "的", tt(Xa.fish).name, "！"] }), s.jsxs("span", { className: "block text-sm font-bold text-[var(--dim)]", children: [s.jsx(yi, { n: Xa.star }), " · ", Xa.size, " 公分 · ", jf] })] })] }) : s.jsx("p", { className: "w-full text-center text-[15px] font-bold", children: jf || "按換餌選魚餌，再拋竿；浮標沉下去出現「!」時，立刻按拉竿！" }) }), s.jsx(ZzonePicker, { game: e, kind: "fish", onPick: pickZone }), s.jsxs("div", { className: "mt-2.5 flex items-stretch gap-2", children: [s.jsxs("button", { type: "button", "aria-label": U !== "none" && e.baits[U] > 0 ? `換餌，目前用${K[U].name}，持有 ${e.baits[U]} 份` : "換餌，目前空鉤", onClick: () => v(true), className: "flex shrink-0 items-center gap-1.5 rounded-2xl bg-[var(--surface)] px-3 py-2 font-black shadow-sm active:scale-95", children: [U !== "none" && e.baits[U] > 0 ? s.jsx("span", { className: "h-9 w-9", children: s.jsx(at, { kind: "bait", id: U }) }) : s.jsx("span", { className: "flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface2)] font-display text-sm", "aria-hidden": "true", children: "鉤" }), "換餌"] }), X === "bite" ? s.jsx("button", { type: "button", onClick: bb, className: "pop-in flex-1 rounded-2xl bg-[var(--tomato)] py-3 font-display text-xl font-black text-white shadow active:scale-[0.98]", children: "拉竿！" }) : s.jsx("button", { type: "button", onClick: hb, disabled: X === "waiting", className: "flex-1 rounded-2xl bg-[#2e7fa8] py-3 font-display text-xl font-black text-white shadow active:scale-[0.98] disabled:opacity-60", children: X === "waiting" ? "等魚上鉤…" : X === "result" ? "再拋一竿" : "拋竿釣魚" })] }), s.jsx("p", { className: "mt-2 text-center text-sm font-bold text-[var(--dim)]", children: U === "none" || e.baits[U] <= 0 ? "目前空鉤，很難釣到稀有魚。魚餌在野外探索取得。" : `${K[U].name}（${ec[K[U].cat]}）· 每次拋竿消耗 1 份魚餌與 1 體力。魚受季節、天氣、魚餌與釣竿材質影響。` }), s.jsx(ZzoneDrops, { game: e, kind: "fish" })] }), k === "wild" && s.jsxs("section", { "aria-label": "野外探索", className: "mx-auto w-full max-w-3xl px-3 pb-4 pt-2 sm:px-4", children: [s.jsxs("div", { className: "wild-scene relative h-44 overflow-hidden rounded-2xl border-2 border-[var(--border)] shadow-sm sm:h-56", children: [s.jsx(ZwildScene, { zone: curWildZone(e), anim: wildAnim }), s.jsx("div", { className: "absolute left-3 top-2.5 rounded-lg bg-[#1d4e63]/85 px-2.5 py-1 text-sm font-black text-[#e6f5fb] shadow", children: curWildZone(e).name + " · 野外探索" }), s.jsxs("div", { className: "absolute right-3 top-2.5 rounded-full bg-black/35 px-2.5 py-1 text-xs font-bold text-white", children: [Fn[sd], "天 · ", Pn[e.weather], ta >= 19 || ta < 5 ? " · 夜晚" : ""] }), [["dig", "挖土", 0], ["chop", "砍樹", 1], ["rock", "敲石頭", 2]].map(([act, label, idx]) => s.jsx("button", { type: "button", "aria-label": `${label}採集，消耗 2 體力`, onClick: () => mb(act), className: "wild-hot", style: { left: `${idx * 33.333}%` }, children: s.jsx("span", { className: "wild-hot-label", children: label }) }, act))] }), s.jsx("div", { className: "wild-status mt-2.5 flex min-h-16 items-center rounded-2xl bg-[var(--surface)] px-3 py-2 shadow-sm", role: "status", "aria-live": "polite", children: s.jsx("p", { className: "wild-status-text w-full text-center text-[15px] font-bold", children: Zf || "點土堆挖土、點樹砍樹、點礦石敲石頭，看看這個地區藏著什麼" }) }), s.jsx(ZzonePicker, { game: e, kind: "wild", onPick: pickZone }), s.jsx("p", { className: "mt-2 text-center text-sm font-bold text-[var(--dim)]", children: "點場景裡的土堆挖土、點樹砍樹、點礦石敲石頭，每次耗 2 體力，主要得一種、一個，另有機會發現探索雜物。下方清單就是這個地區的全部物資，不會撿到其他地區的；還沒收集到的顯示？？？。" }), s.jsxs("div", { className: "mt-4 rounded-2xl bg-[var(--surface)] p-3 shadow-sm sm:p-4", children: [s.jsx(ZzoneDrops, { game: e, kind: "wild" }), s.jsx("h3", { className: "mb-1 mt-5 font-display text-base font-black", children: "全部木材、石材與魚餌" }), s.jsxs("div", { className: "mt-4 space-y-3", children: [[{ title: "木材（砍樹）", ids: Je, known: e.codexWoods, kind: "wood" }, { title: "石材（敲石頭）", ids: We, known: e.codexStones, kind: "stone" }].map(({ title: i, ids: r, known: p, kind: d }) => {
-    let x = (M) => d === "wood" ? ue[M] : fe[M], S = r.find((M) => x(M).unlockLevel > e.level);
+    let x = (M) => d === "wood" ? ue[M] : fe[M], S = r.find((M) => x(M).unlockLevel > skillLv(e, "explore"));
     return s.jsxs("div", { children: [s.jsx("h3", { className: "text-sm font-black", children: i }), s.jsx("div", { className: "mt-1.5 flex flex-wrap gap-1.5", children: r.map((M) => {
-      let z = x(M), E = z.unlockLevel <= e.level, _ = p.includes(M), G = M === S;
-      return s.jsxs("span", { className: `flex items-center gap-1.5 rounded-full py-1 pl-1.5 pr-2.5 text-sm font-black ${E ? "bg-[var(--surface2)]" : G ? "bg-[#f6e3c2] text-[#8a5a00]" : "bg-[var(--surface2)]/50 text-[var(--dim)] opacity-70"}`, children: [s.jsx("span", { className: `h-6 w-6 ${_ ? "" : "opacity-35 grayscale"}`, children: s.jsx(at, { kind: d, id: M }) }), _ ? z.name : "？？？", s.jsx("span", { className: "text-xs font-bold opacity-80", children: E ? `${z.tier} 階` : G ? `下一階 · ${z.unlockLevel} 級 · 極低機率` : `${z.unlockLevel} 級` })] }, M);
+      let z = x(M), E = z.unlockLevel <= skillLv(e, "explore"), _ = p.includes(M), G = M === S;
+      return s.jsxs("span", { className: `flex items-center gap-1.5 rounded-full py-1 pl-1.5 pr-2.5 text-sm font-black ${E ? "bg-[var(--surface2)]" : G ? "bg-[#f6e3c2] text-[#8a5a00]" : "bg-[var(--surface2)]/50 text-[var(--dim)] opacity-70"}`, children: [s.jsx("span", { className: `h-6 w-6 ${_ ? "" : "opacity-35 grayscale"}`, children: s.jsx(at, { kind: d, id: M }) }), _ ? z.name : "？？？", s.jsx("span", { className: "text-xs font-bold opacity-80", children: E ? `${z.tier} 階` : G ? `下一階 · 探索熟練 ${z.unlockLevel} 級 · 極低機率` : `探索熟練 ${z.unlockLevel} 級` })] }, M);
     }) })] }, i);
   }), s.jsxs("div", { children: [s.jsx("h3", { className: "text-sm font-black", children: "魚餌（挖土／砍樹／敲石頭）" }), s.jsx("div", { className: "mt-1.5 flex flex-wrap gap-1.5", children: [...st].sort((i, r) => K[i].unlockLevel - K[r].unlockLevel).map((i) => {
-    let r = K[i], p = r.unlockLevel <= e.level, d = e.codexBaits.includes(i);
-    return s.jsxs("span", { className: `flex items-center gap-1.5 rounded-full py-1 pl-1.5 pr-2.5 text-sm font-black ${p ? "bg-[var(--surface2)]" : "bg-[var(--surface2)]/50 text-[var(--dim)] opacity-80"}`, children: [s.jsx("span", { className: `h-6 w-6 ${d ? "" : "opacity-35 grayscale"}`, children: s.jsx(at, { kind: "bait", id: i }) }), d ? r.name : "？？？", s.jsx("span", { className: "text-xs font-bold opacity-80", children: p ? r.source : `${r.unlockLevel} 級 · ${r.source} · 下一種極低機率` })] }, i);
-  }) })] })] }), s.jsxs("div", { className: "mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold text-[var(--dim)]", children: [s.jsxs("span", { children: ["魚餌共 ", q.baitTotal, " 份"] }), s.jsxs("span", { children: ["木材共 ", q.woodTotal] }), s.jsxs("span", { children: ["石材共 ", q.stoneTotal] }), s.jsxs("span", { children: ["倉庫 ", q.used, "/", q.capacity] }), s.jsx("button", { type: "button", onClick: () => jt("craft"), className: "ml-auto rounded-full bg-[var(--surface2)] px-3 py-1.5 text-sm font-black text-[var(--text)] active:scale-95", children: "用材料製作工具 →" })] }), s.jsxs("p", { className: "mt-1.5 text-sm text-[var(--dim)]", children: ["目前工具：", Ft("axe", e.tools.axe), "（", Fe(e.tools.axe), " 階）· ", Ft("pick", e.tools.pick), "（", Fe(e.tools.pick), " 階）· ", Ft("rod", e.tools.rod), "（材質階級 ", Fe(e.tools.rod), "）。 斧頭／鎬子階級與「採集心得」越高，越容易採到已解鎖的高階材料。"] })] })] }), k === "shop" && s.jsx("section", { "aria-label": shopCat === "flower" ? "花朵種子店" : shopCat === "orchard" ? "果樹苗店" : shopCat === "cellar" ? "菌種包店" : "作物種子店", className: "mx-auto w-full max-w-3xl px-3 pb-4 pt-2 sm:px-4", children: s.jsxs("div", { className: "rounded-2xl bg-[var(--surface)] p-3 shadow-sm sm:p-4", children: [s.jsxs("div", { className: "flex items-center gap-2", children: [s.jsx("h2", { className: "flex-1 font-display text-lg font-black", children: shopCat === "flower" ? "春妮花朵種子店" : shopCat === "orchard" ? "蘇嬸果樹苗店" : shopCat === "cellar" ? "蘇嬸菌種包店" : "蘇嬸作物種子店" }), s.jsxs("span", { className: "flex items-center gap-1 rounded-full bg-[var(--surface2)] px-2.5 py-1 text-sm font-black tabular-nums", "aria-label": `金幣 ${e.coins}`, children: [s.jsx("span", { className: "flex h-5 w-5 items-center justify-center rounded-full bg-[var(--gold)] text-[11px] font-black text-[#7a4a00]", "aria-hidden": "true", children: "金" }), e.coins.toLocaleString()] })] }), s.jsx("p", { className: "mb-2.5 mt-0.5 text-sm text-[var(--dim)]", children: shopCat === "flower" ? `共 ${flowerSeedIds.length} 種花朵種子，隨等級慢慢解鎖到 700 級。點一列看詳情、選購買數量；種子不佔倉庫。` : shopCat === "orchard" ? `共 ${fruitSeedIds.length} 種果樹苗，隨等級慢慢解鎖到 700 級。種在果園，第 3 天首採、每 2 天再採、共 3 次，換季枯萎；苗不佔倉庫。` : shopCat === "cellar" ? `共 ${mushroomSeedIds.length} 種菌種包，隨等級慢慢解鎖到 700 級。在地窖菌床接種，隔天出菇、共 3 潮；菌種不佔倉庫。` : `共 ${cropSeedIds.length} 種作物種子，隨等級慢慢解鎖，一路到 700 級都有新作物。點一列看詳情、選購買數量；種子不佔倉庫。` }), s.jsx("div", { className: "mb-2.5 flex gap-1.5 rounded-2xl bg-[var(--surface2)] p-1", role: "tablist", "aria-label": "種子店分類", children: [["crop", "作物種子", cropSeedIds.length], ["flower", "花朵種子", flowerSeedIds.length], ["orchard", "果樹苗", fruitSeedIds.length], ["cellar", "菌種包", mushroomSeedIds.length]].map(([i, r, cnt]) => s.jsxs("button", { type: "button", role: "tab", "aria-selected": shopCat === i, onClick: () => setShopCat(i), className: `flex-1 rounded-xl px-1 py-2 text-sm font-black transition active:scale-95 sm:px-2 sm:text-[15px] ${shopCat === i ? "bg-[var(--surface)] shadow" : "text-[var(--dim)]"}`, children: [r, s.jsxs("span", { className: "ml-1 hidden text-xs font-bold text-[var(--dim)] min-[430px]:inline", children: [cnt, " 種"] })] }, i)) }), s.jsxs("div", { className: "mb-1 flex flex-wrap items-center gap-2", children: [s.jsx("input", { type: "search", "aria-label": `搜尋${shopCat === "flower" ? "花朵種子" : shopCat === "orchard" ? "果樹苗" : shopCat === "cellar" ? "菌種包" : "作物種子"}`, placeholder: shopCat === "flower" ? "搜尋花朵名稱…" : shopCat === "orchard" ? "搜尋果樹名稱…" : shopCat === "cellar" ? "搜尋蘑菇名稱…" : "搜尋作物名稱…", value: To, onChange: (i) => Gh(i.target.value), className: "min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 font-bold" }), s.jsx("button", { type: "button", "aria-pressed": Ao, onClick: () => Yh((i) => !i), className: `rounded-full px-3.5 py-1.5 text-sm font-black active:scale-95 ${Ao ? "bg-[var(--accent)] text-white" : "bg-[var(--surface2)]"}`, children: "只看已解鎖" })] }), wd.length === 0 && s.jsx("p", { className: "mt-2 rounded-xl bg-[var(--surface2)]/60 px-3 py-4 text-center font-bold text-[var(--dim)]", children: Ao ? `還沒有已解鎖的${shopCat === "flower" ? "花朵種子" : shopCat === "orchard" ? "果樹苗" : shopCat === "cellar" ? "菌種包" : "作物種子"}，升級後再來看看；關掉「只看已解鎖」可以先看全部` : "找不到這一項" }), s.jsx("ul", { className: "grid grid-cols-1 sm:grid-cols-2 sm:gap-x-6", children: wd.slice(0, To ? 9999 : 200).map((i) => {
-    let r = Q[i], p = r.unlockLevel > e.level, d = (e.market[i] ?? 1) >= 1.18 ? "行情大漲" : (e.market[i] ?? 1) <= 0.85 ? "行情低迷" : "";
-    return s.jsx("li", { className: "min-w-0 border-b border-[var(--border)]", children: s.jsxs("button", { type: "button", "aria-label": `${r.name}${seedKindLabel(i)}，${p ? `${r.unlockLevel} 級解鎖` : `${r.seedCost} 金幣`}，背包持有 ${e.seeds[i]} ${seedUnitLabel(i)}，點開看詳情與購買`, onClick: () => { setBuySeed(i), setBuyQty(1); }, className: `flex w-full items-center gap-2.5 px-1 py-1.5 text-left active:bg-[var(--surface2)]/70 ${p ? "opacity-55" : ""}`, children: [s.jsx("span", { className: `h-9 w-9 shrink-0 ${p ? "grayscale" : ""}`, "aria-hidden": "true", children: s.jsx(Qt, { crop: i, stage: "ready" }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsx("strong", { className: "block truncate text-[15px] leading-tight", children: r.name }), s.jsxs("span", { className: "block truncate text-xs font-bold text-[var(--dim)]", children: [isFruitSeed(i) ? `果園 · 第3天首採共3次 · ${Fn[r.favSeason]}天產量加成` : isMushroomSeed(i) ? "地窖 · 隔天出菇共3潮 · 全年可養" : `${r.growSec} 秒 · ${Fn[r.favSeason]}天加成`, d && s.jsx("span", { className: d === "行情大漲" ? "text-[var(--tomato)]" : "text-[#2e7fc2]", children: ` · ${d}` })] })] }), p ? s.jsxs("span", { className: "shrink-0 rounded-full bg-[var(--surface2)] px-2 py-0.5 text-xs font-black text-[var(--dim)]", children: ["Lv.", r.unlockLevel] }) : s.jsxs("span", { className: "flex shrink-0 items-center gap-1 text-sm font-black tabular-nums", children: [s.jsx("span", { className: "flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[var(--gold)] text-[10px] font-black text-[#7a4a00]", "aria-hidden": "true", children: "金" }), r.seedCost.toLocaleString()] }), s.jsxs("span", { className: `flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-black tabular-nums ${e.seeds[i] > 0 ? "bg-[#dcefd2] text-[#2f6b24]" : "bg-[var(--surface2)] text-[var(--dim)]"}`, title: `背包持有 ${e.seeds[i]} ${seedUnitLabel(i)}`, children: [s.jsxs("svg", { viewBox: "0 0 24 24", className: "h-4 w-4 shrink-0", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [s.jsx("path", { d: "M9 5V4a3 3 0 0 1 6 0v1" }), s.jsx("path", { d: "M5 21v-7a7 7 0 0 1 14 0v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1Z" }), s.jsx("path", { d: "M9 21v-4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4" })] }), "×", e.seeds[i]] }), s.jsx("span", { className: "shrink-0 text-lg font-black leading-none text-[var(--dim)]", "aria-hidden": "true", children: "›" })] }) }, i);
-  }) }), !To && wd.length > 200 && s.jsxs("p", { className: "mt-2 text-center text-sm font-bold text-[var(--dim)]", children: ["先顯示前 200 種，共 ", wd.length, " 種；用搜尋找特定名稱"] })] }) }), k === "animalShop" && s.jsx("section", { "aria-label": "動物店", className: "mx-auto w-full max-w-3xl px-3 pb-4 pt-2 sm:px-4", children: s.jsxs("div", { className: "rounded-2xl bg-[var(--surface)] p-3 shadow-sm sm:p-4", children: [s.jsxs("div", { className: "flex items-center gap-2", children: [s.jsx("h2", { className: "flex-1 font-display text-lg font-black", children: "阿牛動物店" }), s.jsxs("span", { className: "flex items-center gap-1 rounded-full bg-[var(--surface2)] px-2.5 py-1 text-sm font-black tabular-nums", "aria-label": `金幣 ${e.coins}`, children: [s.jsx("span", { className: "flex h-5 w-5 items-center justify-center rounded-full bg-[var(--gold)] text-[11px] font-black text-[#7a4a00]", "aria-hidden": "true", children: "金" }), e.coins.toLocaleString()] })] }), s.jsxs("p", { className: "mb-3 text-sm text-[var(--dim)]", children: ["共 ", Ie.length, " 種動物，隨等級慢慢解鎖到 700 級，第一隻雞 5 級就能買。買回穀倉後每天餵食，隔天產畜產品；畜產品放進背包，也能交訂單板。 穀倉目前 ", e.animals.length, "/", ma(e), " 隻。"] }), s.jsxs("div", { className: "mb-3 flex flex-wrap items-center gap-1.5", children: [s.jsx("input", { type: "search", "aria-label": "搜尋動物", placeholder: "搜尋動物或畜產品…", value: A, onChange: (i) => O(i.target.value), className: "min-w-32 flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-bold" }), s.jsx("button", { type: "button", "aria-pressed": g, onClick: () => w((i) => !i), className: `rounded-full px-3 py-1.5 text-sm font-black active:scale-95 ${g ? "bg-[var(--accent)] text-white" : "bg-[var(--surface2)]"}`, children: "只看已解鎖" })] }), s.jsx("div", { className: "mb-3 flex flex-wrap gap-1.5", role: "group", "aria-label": "依動物種類篩選", children: [["all", "全部"], ...Object.entries(fo)].map(([i, r]) => s.jsx("button", { type: "button", "aria-pressed": Z === i, onClick: () => b(i), className: `rounded-full px-3 py-1.5 text-sm font-black active:scale-95 ${Z === i ? "bg-[var(--soil)] text-white" : "bg-[var(--surface2)]"}`, children: r }, i)) }), Td.length === 0 && s.jsx("p", { className: "rounded-xl bg-[var(--surface2)]/60 px-3 py-4 text-center font-bold text-[var(--dim)]", children: g && e.level < Te("chicken0").unlockLevel ? `還沒有解鎖的動物，第一隻土雞 ${Te("chicken0").unlockLevel} 級就能買；關掉「只看已解鎖」可以先看全部 ${Ie.length} 種` : "找不到這種動物" }), s.jsx("ul", { className: "divide-y divide-[var(--border)]", children: Td.slice(0, A ? 9999 : 200).map((i) => {
-    let r = Te(i), p = r.unlockLevel > e.level, d = e.animals.filter((S) => S.speciesId === i).length, x = e.animals.length >= ma(e);
-    return s.jsxs("li", { className: `flex items-center gap-3 py-2.5 ${p ? "opacity-55" : ""}`, children: [s.jsx("span", { className: `h-12 w-12 shrink-0 ${p ? "grayscale" : ""}`, children: s.jsx(wi, { species: i }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsx("strong", { children: r.name }), s.jsxs("span", { className: "text-sm font-bold text-[var(--dim)]", children: [" · ", fo[r.type], d > 0 ? ` · 已養 ${d} 隻` : ""] }), s.jsx("span", { className: "block text-sm text-[var(--dim)]", children: p ? `${r.unlockLevel} 級解鎖 · 每天產${r.productName}` : `${r.desc} · 每天產${r.productName} · 最愛${Q[r.favoriteCrop].name}` })] }), !p && s.jsxs("button", { type: "button", "aria-label": `購買${r.name}，${Math.round(r.price * (1 - [0, 0.03, 0.06, 0.1][perkLv(e, "阿牛")]))} 金幣${x ? "，穀倉已滿" : ""}`, onClick: () => yb(i), className: `shrink-0 rounded-full px-3.5 py-2 text-sm font-black text-white active:scale-95 ${!x && e.coins >= Math.round(r.price * (1 - [0, 0.03, 0.06, 0.1][perkLv(e, "阿牛")])) ? "bg-[var(--accent)]" : "bg-[#9aa88f]"}`, children: ["買 · ", Math.round(r.price * (1 - [0, 0.03, 0.06, 0.1][perkLv(e, "阿牛")])).toLocaleString()] })] }, i);
+    let r = K[i], p = r.unlockLevel <= skillLv(e, "explore"), d = e.codexBaits.includes(i);
+    return s.jsxs("span", { className: `flex items-center gap-1.5 rounded-full py-1 pl-1.5 pr-2.5 text-sm font-black ${p ? "bg-[var(--surface2)]" : "bg-[var(--surface2)]/50 text-[var(--dim)] opacity-80"}`, children: [s.jsx("span", { className: `h-6 w-6 ${d ? "" : "opacity-35 grayscale"}`, children: s.jsx(at, { kind: "bait", id: i }) }), d ? r.name : "？？？", s.jsx("span", { className: "text-xs font-bold opacity-80", children: p ? r.source : `探索熟練 ${r.unlockLevel} 級 · ${r.source} · 下一種極低機率` })] }, i);
+  }) })] })] }), s.jsxs("div", { className: "mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold text-[var(--dim)]", children: [s.jsxs("span", { children: ["魚餌共 ", q.baitTotal, " 份"] }), s.jsxs("span", { children: ["木材共 ", q.woodTotal] }), s.jsxs("span", { children: ["石材共 ", q.stoneTotal] }), s.jsxs("span", { children: ["倉庫 ", q.used, "/", q.capacity] }), s.jsx("button", { type: "button", onClick: () => jt("craft"), className: "ml-auto rounded-full bg-[var(--surface2)] px-3 py-1.5 text-sm font-black text-[var(--text)] active:scale-95", children: "用材料製作工具 →" })] }), s.jsxs("p", { className: "mt-1.5 text-sm text-[var(--dim)]", children: ["目前工具：", Ft("axe", e.tools.axe), "（", Fe(e.tools.axe), " 階）· ", Ft("pick", e.tools.pick), "（", Fe(e.tools.pick), " 階）· ", Ft("rod", e.tools.rod), "（材質階級 ", Fe(e.tools.rod), "）。 斧頭／鎬子階級與「採集心得」越高，越容易採到已解鎖的高階材料。"] })] })] }), k === "shop" && s.jsx("section", { "aria-label": shopCat === "flower" ? "花朵種子店" : shopCat === "orchard" ? "果樹苗店" : shopCat === "cellar" ? "菌種包店" : "作物種子店", className: "mx-auto w-full max-w-3xl px-3 pb-4 pt-2 sm:px-4", children: s.jsxs("div", { className: "rounded-2xl bg-[var(--surface)] p-3 shadow-sm sm:p-4", children: [s.jsxs("div", { className: "flex items-center gap-2", children: [s.jsx("h2", { className: "flex-1 font-display text-lg font-black", children: shopCat === "flower" ? "春妮花朵種子店" : shopCat === "orchard" ? "蘇嬸果樹苗店" : shopCat === "cellar" ? "蘇嬸菌種包店" : "蘇嬸作物種子店" }), s.jsxs("span", { className: "flex items-center gap-1 rounded-full bg-[var(--surface2)] px-2.5 py-1 text-sm font-black tabular-nums", "aria-label": `金幣 ${e.coins}`, children: [s.jsx("span", { className: "flex h-5 w-5 items-center justify-center rounded-full bg-[var(--gold)] text-[11px] font-black text-[#7a4a00]", "aria-hidden": "true", children: "金" }), e.coins.toLocaleString()] })] }), s.jsx("p", { className: "mb-2.5 mt-0.5 text-sm text-[var(--dim)]", children: shopCat === "flower" ? `共 ${flowerSeedIds.length} 種花朵種子，隨種田熟練慢慢解鎖到 700 級（目前種田熟練 ${skillLv(e, "farm")} 級）。點一列看詳情、選購買數量；種子不佔倉庫。` : shopCat === "orchard" ? `共 ${fruitSeedIds.length} 種果樹苗，隨種田熟練慢慢解鎖到 700 級（目前種田熟練 ${skillLv(e, "farm")} 級）。種在果園，第 3 天首採、每 2 天再採、共 3 次，換季枯萎；苗不佔倉庫。` : shopCat === "cellar" ? `共 ${mushroomSeedIds.length} 種菌種包，隨種田熟練慢慢解鎖到 700 級（目前種田熟練 ${skillLv(e, "farm")} 級）。在地窖菌床接種，隔天出菇、共 3 潮；菌種不佔倉庫。` : `共 ${cropSeedIds.length} 種作物種子，隨種田熟練慢慢解鎖，一路到 700 級都有新作物（目前種田熟練 ${skillLv(e, "farm")} 級）。點一列看詳情、選購買數量；種子不佔倉庫。` }), s.jsx("div", { className: "mb-2.5 flex gap-1.5 rounded-2xl bg-[var(--surface2)] p-1", role: "tablist", "aria-label": "種子店分類", children: [["crop", "作物種子", cropSeedIds.length], ["flower", "花朵種子", flowerSeedIds.length], ["orchard", "果樹苗", fruitSeedIds.length], ["cellar", "菌種包", mushroomSeedIds.length]].map(([i, r, cnt]) => s.jsxs("button", { type: "button", role: "tab", "aria-selected": shopCat === i, onClick: () => setShopCat(i), className: `flex-1 rounded-xl px-1 py-2 text-sm font-black transition active:scale-95 sm:px-2 sm:text-[15px] ${shopCat === i ? "bg-[var(--surface)] shadow" : "text-[var(--dim)]"}`, children: [r, s.jsxs("span", { className: "ml-1 hidden text-xs font-bold text-[var(--dim)] min-[430px]:inline", children: [cnt, " 種"] })] }, i)) }), s.jsxs("div", { className: "mb-1 flex flex-wrap items-center gap-2", children: [s.jsx("input", { type: "search", "aria-label": `搜尋${shopCat === "flower" ? "花朵種子" : shopCat === "orchard" ? "果樹苗" : shopCat === "cellar" ? "菌種包" : "作物種子"}`, placeholder: shopCat === "flower" ? "搜尋花朵名稱…" : shopCat === "orchard" ? "搜尋果樹名稱…" : shopCat === "cellar" ? "搜尋蘑菇名稱…" : "搜尋作物名稱…", value: To, onChange: (i) => Gh(i.target.value), className: "min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 font-bold" }), s.jsx("button", { type: "button", "aria-pressed": Ao, onClick: () => Yh((i) => !i), className: `rounded-full px-3.5 py-1.5 text-sm font-black active:scale-95 ${Ao ? "bg-[var(--accent)] text-white" : "bg-[var(--surface2)]"}`, children: "只看已解鎖" })] }), wd.length === 0 && s.jsx("p", { className: "mt-2 rounded-xl bg-[var(--surface2)]/60 px-3 py-4 text-center font-bold text-[var(--dim)]", children: Ao ? `還沒有已解鎖的${shopCat === "flower" ? "花朵種子" : shopCat === "orchard" ? "果樹苗" : shopCat === "cellar" ? "菌種包" : "作物種子"}，種田熟練提升後再來看看；關掉「只看已解鎖」可以先看全部` : "找不到這一項" }), s.jsx("ul", { className: "grid grid-cols-1 sm:grid-cols-2 sm:gap-x-6", children: wd.slice(0, To ? 9999 : 200).map((i) => {
+    let r = Q[i], p = r.unlockLevel > skillLv(e, "farm"), d = (e.market[i] ?? 1) >= 1.18 ? "行情大漲" : (e.market[i] ?? 1) <= 0.85 ? "行情低迷" : "";
+    return s.jsx("li", { className: "min-w-0 border-b border-[var(--border)]", children: s.jsxs("button", { type: "button", "aria-label": `${r.name}${seedKindLabel(i)}，${p ? `種田熟練 ${r.unlockLevel} 級解鎖` : `${r.seedCost} 金幣`}，背包持有 ${e.seeds[i]} ${seedUnitLabel(i)}，點開看詳情與購買`, onClick: () => { setBuySeed(i), setBuyQty(1); }, className: `flex w-full items-center gap-2.5 px-1 py-1.5 text-left active:bg-[var(--surface2)]/70 ${p ? "opacity-55" : ""}`, children: [s.jsx("span", { className: `h-9 w-9 shrink-0 ${p ? "grayscale" : ""}`, "aria-hidden": "true", children: s.jsx(Qt, { crop: i, stage: "ready" }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsx("strong", { className: "block truncate text-[15px] leading-tight", children: r.name }), s.jsxs("span", { className: "block truncate text-xs font-bold text-[var(--dim)]", children: [isFruitSeed(i) ? `果園 · 第3天首採共3次 · ${Fn[r.favSeason]}天產量加成` : isMushroomSeed(i) ? "地窖 · 隔天出菇共3潮 · 全年可養" : `${r.growSec} 秒 · ${Fn[r.favSeason]}天加成`, d && s.jsx("span", { className: d === "行情大漲" ? "text-[var(--tomato)]" : "text-[#2e7fc2]", children: ` · ${d}` })] })] }), p ? s.jsxs("span", { className: "shrink-0 rounded-full bg-[var(--surface2)] px-2 py-0.5 text-xs font-black text-[var(--dim)]", children: ["種田 ", r.unlockLevel, " 級"] }) : s.jsxs("span", { className: "flex shrink-0 items-center gap-1 text-sm font-black tabular-nums", children: [s.jsx("span", { className: "flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[var(--gold)] text-[10px] font-black text-[#7a4a00]", "aria-hidden": "true", children: "金" }), r.seedCost.toLocaleString()] }), s.jsxs("span", { className: `flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-black tabular-nums ${e.seeds[i] > 0 ? "bg-[#dcefd2] text-[#2f6b24]" : "bg-[var(--surface2)] text-[var(--dim)]"}`, title: `背包持有 ${e.seeds[i]} ${seedUnitLabel(i)}`, children: [s.jsxs("svg", { viewBox: "0 0 24 24", className: "h-4 w-4 shrink-0", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [s.jsx("path", { d: "M9 5V4a3 3 0 0 1 6 0v1" }), s.jsx("path", { d: "M5 21v-7a7 7 0 0 1 14 0v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1Z" }), s.jsx("path", { d: "M9 21v-4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4" })] }), "×", e.seeds[i]] }), s.jsx("span", { className: "shrink-0 text-lg font-black leading-none text-[var(--dim)]", "aria-hidden": "true", children: "›" })] }) }, i);
+  }) }), !To && wd.length > 200 && s.jsxs("p", { className: "mt-2 text-center text-sm font-bold text-[var(--dim)]", children: ["先顯示前 200 種，共 ", wd.length, " 種；用搜尋找特定名稱"] })] }) }), k === "animalShop" && s.jsx("section", { "aria-label": "動物店", className: "mx-auto w-full max-w-3xl px-3 pb-4 pt-2 sm:px-4", children: s.jsxs("div", { className: "rounded-2xl bg-[var(--surface)] p-3 shadow-sm sm:p-4", children: [s.jsxs("div", { className: "flex items-center gap-2", children: [s.jsx("h2", { className: "flex-1 font-display text-lg font-black", children: "阿牛動物店" }), s.jsxs("span", { className: "flex items-center gap-1 rounded-full bg-[var(--surface2)] px-2.5 py-1 text-sm font-black tabular-nums", "aria-label": `金幣 ${e.coins}`, children: [s.jsx("span", { className: "flex h-5 w-5 items-center justify-center rounded-full bg-[var(--gold)] text-[11px] font-black text-[#7a4a00]", "aria-hidden": "true", children: "金" }), e.coins.toLocaleString()] })] }), s.jsxs("p", { className: "mb-3 text-sm text-[var(--dim)]", children: ["共 ", Ie.length, " 種動物，隨養殖熟練慢慢解鎖到 700 級（目前養殖熟練 ", skillLv(e, "ranch"), " 級），第一隻土雞養殖熟練 1 級就能買。買回穀倉後每天餵食，隔天產畜產品；畜產品放進背包，也能交訂單板。 穀倉目前 ", e.animals.length, "/", ma(e), " 隻。"] }), s.jsxs("div", { className: "mb-3 flex flex-wrap items-center gap-1.5", children: [s.jsx("input", { type: "search", "aria-label": "搜尋動物", placeholder: "搜尋動物或畜產品…", value: A, onChange: (i) => O(i.target.value), className: "min-w-32 flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-bold" }), s.jsx("button", { type: "button", "aria-pressed": g, onClick: () => w((i) => !i), className: `rounded-full px-3 py-1.5 text-sm font-black active:scale-95 ${g ? "bg-[var(--accent)] text-white" : "bg-[var(--surface2)]"}`, children: "只看已解鎖" })] }), s.jsx("div", { className: "mb-3 flex flex-wrap gap-1.5", role: "group", "aria-label": "依動物種類篩選", children: [["all", "全部"], ...Object.entries(fo)].map(([i, r]) => s.jsx("button", { type: "button", "aria-pressed": Z === i, onClick: () => b(i), className: `rounded-full px-3 py-1.5 text-sm font-black active:scale-95 ${Z === i ? "bg-[var(--soil)] text-white" : "bg-[var(--surface2)]"}`, children: r }, i)) }), Td.length === 0 && s.jsx("p", { className: "rounded-xl bg-[var(--surface2)]/60 px-3 py-4 text-center font-bold text-[var(--dim)]", children: g && skillLv(e, "ranch") < Te("chicken0").unlockLevel ? `還沒有解鎖的動物，第一隻土雞養殖熟練 ${Te("chicken0").unlockLevel} 級就能買；關掉「只看已解鎖」可以先看全部 ${Ie.length} 種` : "找不到這種動物" }), s.jsx("ul", { className: "divide-y divide-[var(--border)]", children: Td.slice(0, A ? 9999 : 200).map((i) => {
+    let r = Te(i), p = r.unlockLevel > skillLv(e, "ranch"), d = e.animals.filter((S) => S.speciesId === i).length, x = e.animals.length >= ma(e);
+    return s.jsxs("li", { className: `flex items-center gap-3 py-2.5 ${p ? "opacity-55" : ""}`, children: [s.jsx("span", { className: `h-12 w-12 shrink-0 ${p ? "grayscale" : ""}`, children: s.jsx(wi, { species: i }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsx("strong", { children: r.name }), s.jsxs("span", { className: "text-sm font-bold text-[var(--dim)]", children: [" · ", fo[r.type], d > 0 ? ` · 已養 ${d} 隻` : ""] }), s.jsx("span", { className: "block text-sm text-[var(--dim)]", children: p ? `養殖熟練 ${r.unlockLevel} 級解鎖 · 每天產${r.productName}` : `${r.desc} · 每天產${r.productName} · 最愛${Q[r.favoriteCrop].name}` })] }), !p && s.jsxs("button", { type: "button", "aria-label": `購買${r.name}，${Math.round(r.price * (1 - [0, 0.03, 0.06, 0.1][perkLv(e, "阿牛")]))} 金幣${x ? "，穀倉已滿" : ""}`, onClick: () => yb(i), className: `shrink-0 rounded-full px-3.5 py-2 text-sm font-black text-white active:scale-95 ${!x && e.coins >= Math.round(r.price * (1 - [0, 0.03, 0.06, 0.1][perkLv(e, "阿牛")])) ? "bg-[var(--accent)]" : "bg-[#9aa88f]"}`, children: ["買 · ", Math.round(r.price * (1 - [0, 0.03, 0.06, 0.1][perkLv(e, "阿牛")])).toLocaleString()] })] }, i);
   }) })] }) }), k === "bag" && s.jsx("section", { "aria-label": "背包", className: "mx-auto w-full max-w-3xl px-3 pb-4 pt-2 sm:px-4", children: s.jsxs("div", { className: "rounded-2xl bg-[var(--surface)] p-3 shadow-sm sm:p-4", children: [s.jsx("h2", { className: "font-display text-lg font-black", children: "背包與集市" }), s.jsxs("p", { className: "mb-2 text-sm text-[var(--dim)]", children: ["作物、料理、魚、畜產品、製作品、探索雜物、木材、石材、魚餌與材料都在這裡出售。星級越高越貴（5 星是 1 星的 ", Kl[4], " 倍），點星級可以單賣那一星；按住星級或「賣1」約 0.8 秒不放，會開始連續出售，放開就停。"] }), s.jsxs("div", { className: "mb-3 rounded-xl bg-[var(--surface2)]/60 px-3 py-2.5", children: [s.jsxs("div", { className: "flex items-baseline justify-between text-sm font-black", children: [s.jsx("span", { children: "倉庫容量" }), s.jsxs("span", { className: "tabular-nums", children: [q.used, " / ", q.capacity] })] }), s.jsx("div", { className: "mt-1 h-2.5 overflow-hidden rounded-full bg-[var(--border)]/60", role: "progressbar", "aria-label": "倉庫使用量", "aria-valuenow": q.used, "aria-valuemax": q.capacity, children: s.jsx("div", { className: `h-full rounded-full transition-all ${q.used >= q.capacity ? "bg-[var(--tomato)]" : q.used >= q.capacity * 0.85 ? "bg-[var(--gold)]" : "bg-[var(--accent)]"}`, style: { width: `${Math.min(100, q.used / q.capacity * 100)}%` } }) }), s.jsx("p", { className: "mt-1 text-xs font-bold text-[var(--dim)]", children: "倉庫滿了就收不進新東西。可以到「經營 → 增量」用金幣擴建，或在同一頁用釘子、螺絲、木材、石材擴大。種子不佔倉庫。" })] }), s.jsxs("div", { className: "mb-3 flex flex-wrap items-center gap-1.5", children: [s.jsx("input", { type: "search", "aria-label": "搜尋背包物品", placeholder: "搜尋物品…", value: Eo, onChange: (i) => Zh(i.target.value), className: "min-w-32 flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-bold" }), [["all", "全部"], ["crop", "作物"], ["dish", "料理"], ["fish", "魚"], ["animalProduct", "畜產品"], ["crafted", "製作品"], ["loot", "探索雜物"], ["wood", "木材"], ["stone", "石材"], ["bait", "魚餌"], ["material", "材料"]].map(([i, r]) => s.jsx("button", { type: "button", "aria-pressed": Mi === i, onClick: () => Xh(i), className: `rounded-full px-3 py-1.5 text-sm font-black active:scale-95 ${Mi === i ? "bg-[var(--accent)] text-white" : "bg-[var(--surface2)]"}`, children: r }, i))] }), Nd.length === 0 && s.jsx("p", { className: "rounded-xl bg-[var(--surface2)]/60 px-3 py-4 text-center font-bold text-[var(--dim)]", children: aa.length === 0 ? "背包是空的，先去種田、釣魚或採集吧" : "這個分類目前沒有東西" }), s.jsx("ul", { className: "divide-y divide-[var(--border)]", children: Nd.map((i) => s.jsxs("li", { className: "py-2.5", children: [s.jsxs("div", { className: "flex items-center gap-3", children: [s.jsx("span", { className: "h-11 w-11 shrink-0", children: s.jsx($f, { kind: i.kind, id: i.id }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsx("strong", { children: ea(i.kind, i.id) }), s.jsxs("span", { className: "text-sm font-bold text-[var(--dim)]", children: [" · ", Lf[i.kind]] }), i.kind === "crop" && s.jsxs("span", { className: "text-sm font-bold text-[var(--dim)]", children: [" · 熟練 ", fa(e.proficiency[i.id]), " 級"] }), i.kind === "fish" && s.jsxs("span", { className: "text-sm font-bold text-[var(--dim)]", children: [" · ", bi(i.id)] }), s.jsxs("span", { className: "block text-sm text-[var(--dim)]", children: ["共 ", i.count, " ", i.kind === "fish" ? "條" : "份", " · 收購 ", i.unitPrice.toLocaleString(), " 金幣", i.stars ? "起" : ""] })] }), s.jsxs("span", { className: "flex shrink-0 gap-1.5", children: [s.jsx("button", { type: "button", "aria-label": `賣 1 份${ea(i.kind, i.id)}`, onClick: () => Ro(i.kind, i.id, null, 1), className: "rounded-full bg-[var(--gold)] px-3 py-1.5 text-sm font-black text-[#7a4a00] active:scale-95", children: "賣1" }), s.jsx("button", { type: "button", "aria-label": `賣出全部${ea(i.kind, i.id)}`, onClick: () => Ro(i.kind, i.id, null, i.count), className: "rounded-full bg-[var(--tomato)] px-3 py-1.5 text-sm font-black text-white active:scale-95", children: "全賣" })] })] }), i.stars && s.jsx("div", { className: "ml-14 mt-1.5 flex flex-wrap gap-1", children: i.stars.map((r, p) => r > 0 && s.jsxs("button", { type: "button", "aria-label": `賣 1 份 ${p + 1} 星${ea(i.kind, i.id)}`, onClick: () => Ro(i.kind, i.id, p + 1, 1), className: "rounded-full bg-[var(--surface2)] px-2 py-1 text-xs font-black active:scale-95", children: [s.jsx("span", { className: "text-[#d9a51f]", children: "★".repeat(p + 1) }), " ×", r, " · ", Math.round(i.unitPrice * (Kl[p] ?? 1)).toLocaleString(), "金"] }, p)) })] }, `${i.kind}-${i.id}`)) }), s.jsx("h3", { className: "mb-1.5 mt-4 font-black", children: "種子、果樹苗與菌種包（不佔倉庫）" }), scAll.length === 0 ? s.jsx("p", { className: "text-sm font-bold text-[var(--dim)]", children: "沒有種子，去探索頁的種子店買一些吧" }) : s.jsx("div", { className: "flex flex-wrap gap-1.5", children: scAll.map((i) => s.jsxs("span", { className: "flex items-center gap-1.5 rounded-full bg-[var(--surface2)]/70 py-1 pl-1.5 pr-2.5 text-sm font-black", children: [s.jsx("span", { className: "h-6 w-6", children: s.jsx(Qt, { crop: i, stage: "ready" }) }), Q[i].name, seedKindLabel(i), " ×", e.seeds[i], " ", seedUnitLabel(i)] }, i)) })] }) }), (oc || kd) && s.jsxs("section", { "aria-label": oc ? "任務面板" : "經營面板", className: "mx-auto w-full max-w-3xl px-3 pb-4 pt-2 sm:px-4", children: [s.jsxs("div", { className: "rounded-2xl bg-[var(--surface)] p-3 shadow-sm sm:p-4", children: [k === "orders" && s.jsxs("div", { children: [s.jsx(ZfestivalMini, { game: e, onGo: () => jt("villagers") }), s.jsx("h2", { className: "font-display text-lg font-black", children: "村口訂單板" }), s.jsxs("p", { className: "mb-3 text-sm text-[var(--dim)]", children: [`本季訂單 · ${Fn[Yt(e.day)]}天第 ${yh(e.day)}/7 天 · 已完成 ${e.orders.filter((i) => i.done).length}/${e.orders.length} 張。訂單板每季整板換新，換季前不會補新單，已完成的會自動排到最下面，未完成的一直在最上面；內容會盡量對應你目前等級、季節、工具與已養動物能取得的資源，春天不會叫你釣冬天的魚，也不會要你交還沒養的動物產品。報酬比集市高，還有經驗值；交貨會先用低星的，高星留著更划算。`] }), s.jsx("ul", { className: "space-y-2.5", children: [...e.orders].sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0)).map((i) => {
     let r = mo(e, i.kind, i.itemId), p = r >= i.qty;
     return s.jsxs("li", { className: `flex items-center gap-3 rounded-xl bg-[var(--surface2)]/60 px-3 py-2.5${i.done ? " order-done" : ""}`, children: [s.jsx("span", { className: "h-11 w-11 shrink-0", children: s.jsx($f, { kind: i.kind, id: i.itemId }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsxs("strong", { children: [i.from, "想要 ", i.qty, " 份", ea(i.kind, i.itemId), i.done && s.jsx("span", { className: "order-done-badge", children: "已完成" })] }), s.jsxs("span", { className: "text-sm font-bold text-[var(--dim)]", children: [" · ", Lf[i.kind]] }), s.jsxs("span", { className: "block text-sm text-[var(--dim)]", children: ["報酬 ", i.reward.toLocaleString(), " 金幣 · 經驗 +", i.exp, " · 你有 ", r, "/", i.qty] })] }), s.jsx("button", { type: "button", disabled: i.done, onClick: () => rb(i), className: `shrink-0 rounded-full px-3.5 py-1.5 text-sm font-black text-white active:scale-95 ${i.done ? "bg-[#9aa88f]" : p ? "bg-[var(--accent)]" : "bg-[#9aa88f]"}`, children: i.done ? "已交貨" : "交貨" })] }, i.id);
@@ -3960,36 +4017,36 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
       let M = mo(e, S.kind, S.id);
       return s.jsxs("span", { className: `rounded-full px-2 py-0.5 text-xs font-black ${M >= S.qty ? "bg-[#dcefd2] text-[#2f6b24]" : "bg-[#f6ddd2] text-[#a03d1c]"}`, children: [ea(S.kind, S.id), " ", M, "/", S.qty] }, `${S.kind}-${S.id}`);
     })] })] }), s.jsx("button", { type: "button", "aria-label": `做一份${r.name}`, onClick: () => ob(i), className: `shrink-0 rounded-full px-4 py-2 text-sm font-black text-white active:scale-95 ${x ? "bg-[var(--tomato)]" : "bg-[#9aa88f]"}`, children: "做菜" })] }, i);
-  }) })] }), k === "craft" && s.jsxs("div", { children: [s.jsx("h2", { className: "font-display text-lg font-black", children: "製作工坊" }), s.jsx("p", { className: "mb-3 text-sm text-[var(--dim)]", children: "斧頭、鎬子、鍋子走階級制：每一階有等級門檻與固定配方，做完才顯示下一階，未收集到的材料顯示？？？。釣竿可自選木材與石材。下方還有材料加工與 400 件製作品的製作列表，親手打造家具、庭園與裝飾。材料在探索頁野外採集取得，每次製作耗 1 體力。" }), s.jsxs("div", { className: "space-y-3", children: [["axe", "pick", "pot"].map((i) => {
-    let r = e.tools[i], p = Fe(r), d = p < It ? Ef(i, p + 1) : null, x = i === "axe" ? "砍樹時更容易採到已解鎖的高階木材與魚餌" : i === "pick" ? "敲石頭時更容易採到已解鎖的高階石材與魚餌" : `材質階級 ${p}，料理有材料就能做，階級越高星級運氣越好`, S = d ? e.codexWoods.includes(d.wood) : false, M = d ? e.codexStones.includes(d.stone) : false, z = d ? e.level >= d.level : false, E = d ? e.woods[d.wood] >= d.woodQty && e.stones[d.stone] >= d.stoneQty : false;
-    return s.jsxs("div", { className: "rounded-2xl bg-[var(--surface2)]/60 px-3.5 py-3", children: [s.jsxs("div", { className: "flex items-center gap-3", children: [s.jsx("span", { className: "h-12 w-12 shrink-0", children: s.jsx(yo, { kind: i, tier: p }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsxs("strong", { className: "font-display text-base", children: [Wt[i], " · ", p, " 階"] }), s.jsxs("span", { className: "block text-sm font-black text-[var(--accent)]", children: [Ft(i, r), " · 威力 ", r.power] }), s.jsx("span", { className: "block text-sm text-[var(--dim)]", children: x })] })] }), d ? s.jsxs("div", { className: "mt-2.5 rounded-xl bg-[var(--surface)]/70 px-3 py-2.5", children: [s.jsxs("p", { className: "text-sm font-black", children: ["下一階：", d.tier, " 階", Wt[i], "（威力 ", d.power, "）", s.jsx("span", { className: `ml-1.5 text-xs font-black ${z ? "text-[var(--accent)]" : "text-[var(--tomato)]"}`, children: z ? `已達 ${d.level} 級門檻` : `需要 ${d.level} 級（目前 ${e.level} 級）` })] }), s.jsxs("div", { className: "mt-1.5 flex flex-wrap items-center gap-1.5", children: [s.jsxs("span", { className: "flex items-center gap-1.5 rounded-full bg-[var(--surface2)] py-1 pl-1.5 pr-2.5 text-sm font-black", children: [s.jsx("span", { className: `h-6 w-6 ${S ? "" : "opacity-35 grayscale"}`, children: s.jsx(at, { kind: "wood", id: d.wood }) }), S ? ue[d.wood].name : "？？？", " ×", d.woodQty, s.jsxs("span", { className: "text-xs font-bold text-[var(--dim)]", children: ["持有 ", e.woods[d.wood]] })] }), s.jsxs("span", { className: "flex items-center gap-1.5 rounded-full bg-[var(--surface2)] py-1 pl-1.5 pr-2.5 text-sm font-black", children: [s.jsx("span", { className: `h-6 w-6 ${M ? "" : "opacity-35 grayscale"}`, children: s.jsx(at, { kind: "stone", id: d.stone }) }), M ? fe[d.stone].name : "？？？", " ×", d.stoneQty, s.jsxs("span", { className: "text-xs font-bold text-[var(--dim)]", children: ["持有 ", e.stones[d.stone]] })] }), s.jsx("button", { type: "button", "aria-label": `製作 ${d.tier} 階${Wt[i]}`, onClick: () => vb(i), className: `ml-auto shrink-0 rounded-full px-4 py-2 text-sm font-black text-white active:scale-95 ${z && E ? "bg-[var(--accent)]" : "bg-[#9aa88f]"}`, children: "製作下一階" })] }), s.jsx("p", { className: "mt-1 text-xs font-bold text-[var(--dim)]", children: "做完這一階，才會顯示再下一階的配方。材料在探索頁野外採集，未收集到的材料顯示？？？。" })] }) : s.jsxs("p", { className: "mt-2 text-sm font-black text-[var(--accent)]", children: ["已是最高階（", It, " 階），這把", Wt[i], "無可挑剔。"] })] }, i);
+  }) })] }), k === "craft" && s.jsxs("div", { children: [s.jsx("h2", { className: "font-display text-lg font-black", children: "製作工坊" }), s.jsx("p", { className: "mb-3 text-sm text-[var(--dim)]", children: `斧頭、鎬子、鍋子走階級制：每一階有製作熟練門檻（目前製作熟練 ${skillLv(e, "craft")} 級）與固定配方，做完才顯示下一階，未收集到的材料顯示？？？。釣竿可自選木材與石材。下方還有材料加工與 400 件製作品的製作列表，親手打造家具、庭園與裝飾。材料在探索頁野外採集取得，每次製作耗 1 體力。` }), s.jsxs("div", { className: "space-y-3", children: [["axe", "pick", "pot"].map((i) => {
+    let r = e.tools[i], p = Fe(r), d = p < It ? Ef(i, p + 1) : null, x = i === "axe" ? "砍樹時更容易採到已解鎖的高階木材與魚餌" : i === "pick" ? "敲石頭時更容易採到已解鎖的高階石材與魚餌" : `材質階級 ${p}，料理有材料就能做，階級越高星級運氣越好`, S = d ? e.codexWoods.includes(d.wood) : false, M = d ? e.codexStones.includes(d.stone) : false, z = d ? skillLv(e, "craft") >= d.level : false, E = d ? e.woods[d.wood] >= d.woodQty && e.stones[d.stone] >= d.stoneQty : false;
+    return s.jsxs("div", { className: "rounded-2xl bg-[var(--surface2)]/60 px-3.5 py-3", children: [s.jsxs("div", { className: "flex items-center gap-3", children: [s.jsx("span", { className: "h-12 w-12 shrink-0", children: s.jsx(yo, { kind: i, tier: p }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsxs("strong", { className: "font-display text-base", children: [Wt[i], " · ", p, " 階"] }), s.jsxs("span", { className: "block text-sm font-black text-[var(--accent)]", children: [Ft(i, r), " · 威力 ", r.power] }), s.jsx("span", { className: "block text-sm text-[var(--dim)]", children: x })] })] }), d ? s.jsxs("div", { className: "mt-2.5 rounded-xl bg-[var(--surface)]/70 px-3 py-2.5", children: [s.jsxs("p", { className: "text-sm font-black", children: ["下一階：", d.tier, " 階", Wt[i], "（威力 ", d.power, "）", s.jsx("span", { className: `ml-1.5 text-xs font-black ${z ? "text-[var(--accent)]" : "text-[var(--tomato)]"}`, children: z ? `已達製作熟練 ${d.level} 級門檻` : `需要製作熟練 ${d.level} 級（目前 ${skillLv(e, "craft")} 級）` })] }), s.jsxs("div", { className: "mt-1.5 flex flex-wrap items-center gap-1.5", children: [s.jsxs("span", { className: "flex items-center gap-1.5 rounded-full bg-[var(--surface2)] py-1 pl-1.5 pr-2.5 text-sm font-black", children: [s.jsx("span", { className: `h-6 w-6 ${S ? "" : "opacity-35 grayscale"}`, children: s.jsx(at, { kind: "wood", id: d.wood }) }), S ? ue[d.wood].name : "？？？", " ×", d.woodQty, s.jsxs("span", { className: "text-xs font-bold text-[var(--dim)]", children: ["持有 ", e.woods[d.wood]] })] }), s.jsxs("span", { className: "flex items-center gap-1.5 rounded-full bg-[var(--surface2)] py-1 pl-1.5 pr-2.5 text-sm font-black", children: [s.jsx("span", { className: `h-6 w-6 ${M ? "" : "opacity-35 grayscale"}`, children: s.jsx(at, { kind: "stone", id: d.stone }) }), M ? fe[d.stone].name : "？？？", " ×", d.stoneQty, s.jsxs("span", { className: "text-xs font-bold text-[var(--dim)]", children: ["持有 ", e.stones[d.stone]] })] }), s.jsx("button", { type: "button", "aria-label": `製作 ${d.tier} 階${Wt[i]}`, onClick: () => vb(i), className: `ml-auto shrink-0 rounded-full px-4 py-2 text-sm font-black text-white active:scale-95 ${z && E ? "bg-[var(--accent)]" : "bg-[#9aa88f]"}`, children: "製作下一階" })] }), s.jsx("p", { className: "mt-1 text-xs font-bold text-[var(--dim)]", children: "做完這一階，才會顯示再下一階的配方。材料在探索頁野外採集，未收集到的材料顯示？？？。" })] }) : s.jsxs("p", { className: "mt-2 text-sm font-black text-[var(--accent)]", children: ["已是最高階（", It, " 階），這把", Wt[i], "無可挑剔。"] })] }, i);
   }), (() => {
     let i = e.tools.rod, r = hi.rod, p = Je.filter((E) => e.woods[E] > 0), d = We.filter((E) => e.stones[E] > 0), x = Pl.rod.wood && e.woods[Pl.rod.wood] > 0 ? Pl.rod.wood : p[0], S = Pl.rod.stone && e.stones[Pl.rod.stone] > 0 ? Pl.rod.stone : d[0], M = x && S ? ue[x].tier + fe[S].tier + 2 : 0, z = !!x && !!S && e.woods[x] >= r.wood && e.stones[S] >= r.stone;
     return s.jsxs("div", { className: "rounded-2xl bg-[var(--surface2)]/60 px-3.5 py-3", children: [s.jsxs("div", { className: "flex items-center gap-3", children: [s.jsx("span", { className: "h-12 w-12 shrink-0", children: s.jsx(yo, { kind: "rod", tier: Fe(i) }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsxs("strong", { className: "font-display text-base", children: ["釣竿 · 材質階級 ", Fe(i)] }), s.jsxs("span", { className: "block text-sm font-black text-[var(--accent)]", children: [Ft("rod", i), " · 威力 ", i.power] }), s.jsx("span", { className: "block text-sm text-[var(--dim)]", children: "釣竿可自選木材與石材，材質階級越高能釣越高階的魚，拉竿時間也越長。" })] })] }), p.length === 0 || d.length === 0 ? s.jsx("p", { className: "mt-2 text-sm font-bold text-[var(--dim)]", children: "材料不足：需要木材與石材，先去探索頁野外採集。" }) : s.jsxs(s.Fragment, { children: [s.jsxs("p", { className: "mt-2.5 text-xs font-black text-[var(--dim)]", children: ["選木材（需 ", r.wood, "）"] }), s.jsx("div", { className: "mt-1 flex flex-wrap gap-1.5", role: "group", "aria-label": "製作釣竿選木材", children: p.map((E) => s.jsxs("button", { type: "button", "aria-label": `用${ue[E].name}製作釣竿，階級 ${ue[E].tier}，持有 ${e.woods[E]}`, "aria-pressed": x === E, onClick: () => td((_) => ({ ..._, rod: { ..._.rod, wood: E } })), className: `flex items-center gap-1.5 rounded-full py-1 pl-1.5 pr-2.5 text-sm font-black active:scale-95 ${x === E ? "bg-[var(--soil)] text-white" : "bg-[var(--surface)]"}`, children: [s.jsx("span", { className: "h-6 w-6", children: s.jsx(at, { kind: "wood", id: E }) }), ue[E].name, s.jsxs("span", { className: `rounded-full px-1.5 text-xs tabular-nums ${x === E ? "bg-white/25" : "bg-[var(--surface2)]"}`, children: ["階", ue[E].tier, "·", e.woods[E]] })] }, E)) }), s.jsxs("p", { className: "mt-2 text-xs font-black text-[var(--dim)]", children: ["選石材（需 ", r.stone, "）"] }), s.jsx("div", { className: "mt-1 flex flex-wrap gap-1.5", role: "group", "aria-label": "製作釣竿選石材", children: d.map((E) => s.jsxs("button", { type: "button", "aria-label": `用${fe[E].name}製作釣竿，階級 ${fe[E].tier}，持有 ${e.stones[E]}`, "aria-pressed": S === E, onClick: () => td((_) => ({ ..._, rod: { ..._.rod, stone: E } })), className: `flex items-center gap-1.5 rounded-full py-1 pl-1.5 pr-2.5 text-sm font-black active:scale-95 ${S === E ? "bg-[#5d6b7a] text-white" : "bg-[var(--surface)]"}`, children: [s.jsx("span", { className: "h-6 w-6", children: s.jsx(at, { kind: "stone", id: E }) }), fe[E].name, s.jsxs("span", { className: `rounded-full px-1.5 text-xs tabular-nums ${S === E ? "bg-white/25" : "bg-[var(--surface2)]"}`, children: ["階", fe[E].tier, "·", e.stones[E]] })] }, E)) }), s.jsxs("div", { className: "mt-2.5 flex flex-wrap items-center gap-2", children: [s.jsx("span", { className: "flex-1 text-sm font-bold", children: x && S && s.jsxs(s.Fragment, { children: ["將製作：", ue[x].name, fe[S].name, "釣竿（威力 ", M, M > i.power ? `，比現在 +${M - i.power}` : M === i.power ? "，和現在相同" : "，比現在弱", "）", s.jsxs("span", { className: "block text-xs text-[var(--dim)]", children: ["消耗", ue[x].name, " ", r.wood, "、", fe[S].name, " ", r.stone, "，會取代目前的釣竿"] })] }) }), s.jsx("button", { type: "button", "aria-label": "製作釣竿", disabled: !z, onClick: () => x && S && gb("rod", x, S), className: `shrink-0 rounded-full px-4 py-2 text-sm font-black text-white active:scale-95 ${z ? "bg-[var(--accent)]" : "bg-[#9aa88f] opacity-70"}`, children: "製作" })] })] })] });
-  })()] }), s.jsx("h3", { className: "mb-1 mt-5 font-display text-base font-black", children: "材料加工" }), s.jsx("p", { className: "mb-2.5 text-sm text-[var(--dim)]", children: "釘子與螺絲是擴大倉庫的材料（擴大按鈕在增量頁），也能交訂單。" }), s.jsxs("ul", { className: "space-y-2.5", children: [s.jsxs("li", { className: "flex items-center gap-3 rounded-xl bg-[var(--surface2)]/60 px-3 py-2.5", children: [s.jsx("span", { className: "h-11 w-11 shrink-0", children: s.jsx(at, { kind: "material", id: "nail" }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsx("strong", { children: "釘子 ×3" }), s.jsxs("span", { className: "block text-sm text-[var(--dim)]", children: ["需要卵石 2（你有 ", e.stones.pebble, "）· 目前釘子 ", e.misc.nail, " 份"] })] }), s.jsx("button", { type: "button", "aria-label": "製作釘子，需要卵石 2", onClick: () => vd("nail"), className: `shrink-0 rounded-full px-4 py-2 text-sm font-black text-white active:scale-95 ${e.stones.pebble >= 2 ? "bg-[var(--accent)]" : "bg-[#9aa88f]"}`, children: "製作" })] }), s.jsxs("li", { className: "flex items-center gap-3 rounded-xl bg-[var(--surface2)]/60 px-3 py-2.5", children: [s.jsx("span", { className: "h-11 w-11 shrink-0", children: s.jsx(at, { kind: "material", id: "screw" }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsx("strong", { children: "螺絲 ×2" }), s.jsxs("span", { className: "block text-sm text-[var(--dim)]", children: ["需要", e.codexStones.includes("granite") ? "花崗岩" : "？？？", " 1、釘子 2（你有", e.codexStones.includes("granite") ? "花崗岩" : "？？？", " ", e.stones.granite, "、釘子 ", e.misc.nail, "）· 目前螺絲 ", e.misc.screw, " 份"] })] }), s.jsx("button", { type: "button", "aria-label": "製作螺絲", onClick: () => vd("screw"), className: `shrink-0 rounded-full px-4 py-2 text-sm font-black text-white active:scale-95 ${e.stones.granite >= 1 && e.misc.nail >= 2 ? "bg-[var(--accent)]" : "bg-[#9aa88f]"}`, children: "製作" })] })] }), s.jsx(ZmatList, { game: e, onMake: vd }), s.jsx(ZcraftList, { game: e, onCraft: craftItem })] }), k === "codex" && s.jsxs("div", { children: [s.jsx("h2", { className: "font-display text-lg font-black", children: "農場圖鑑" }), s.jsxs("p", { className: "mb-1 text-sm text-[var(--dim)]", children: ["收集進度 ", Ci, "/", Ei, "。每收集 100 種，集市加成約 +1.7%（目前 +", (zf(e) * 100).toFixed(1), "%，最高 +50%）。 五星與特殊型態不額外佔數量：料理與魚達成五星會有彩虹框；作物要達成五星、且雙生／巨大／黃金／彩虹四種特殊型態都集齊，才會有彩虹框。未收集到的材料會顯示？？？。"] }), s.jsx(ZmileBanner, { game: e, onGo: () => jt("skills") }), s.jsx("div", { className: "mb-3 h-2.5 overflow-hidden rounded-full bg-[var(--surface2)]", role: "progressbar", "aria-label": "圖鑑收集進度", "aria-valuenow": Ci, "aria-valuemax": Ei, children: s.jsx("div", { className: "h-full rounded-full bg-[var(--gold)] transition-all", style: { width: `${Ci / Ei * 100}%` } }) }), s.jsxs("div", { className: "mb-3 flex flex-wrap items-center gap-1.5", children: [s.jsx("input", { type: "search", "aria-label": "搜尋圖鑑", placeholder: "搜尋名稱…", value: Ye, onChange: (i) => Kh(i.target.value), className: "min-w-32 flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-bold" }), [["crop", `作物 ${va.crop}/${se.length}`], ["dish", `料理 ${va.dish}/${bt.length}`], ["fish", `魚 ${va.fish}/${ht.length}`], ["material", `材料 ${va.material}/${Je.length + We.length + st.length + miscIds.length}`], ["crafted", `製作品 ${va.crafted}/${crIds.length}`], ["loot", `探索雜物 ${va.loot}/${ltIds.length}`], ["animal", `動物 ${va.animal}/${Ie.length}`], ["product", `畜產品 ${va.product}/${Ie.length}`], ["tool", `工具 ${va.tool}/${4 * (It + 1)}`]].map(([i, r]) => s.jsx("button", { type: "button", "aria-pressed": ha === i, onClick: () => Vh(i), className: `rounded-full px-3 py-1.5 text-sm font-black active:scale-95 ${ha === i ? "bg-[var(--accent)] text-white" : "bg-[var(--surface2)]"}`, children: r }, i))] }), ha === "crop" && s.jsx("div", { className: "grid grid-cols-3 gap-2 sm:grid-cols-5", children: se.filter((i) => !Ye || Q[i].name.includes(Ye.trim())).slice(0, Ye ? 9999 : 240).map((i) => {
+  })()] }), s.jsx("h3", { className: "mb-1 mt-5 font-display text-base font-black", children: "材料加工" }), s.jsx("p", { className: "mb-2.5 text-sm text-[var(--dim)]", children: "釘子與螺絲是擴大倉庫的材料（擴大按鈕在增量頁），也能交訂單。螺絲需要製作熟練 6 級。" }), s.jsxs("ul", { className: "space-y-2.5", children: [s.jsxs("li", { className: "flex items-center gap-3 rounded-xl bg-[var(--surface2)]/60 px-3 py-2.5", children: [s.jsx("span", { className: "h-11 w-11 shrink-0", children: s.jsx(at, { kind: "material", id: "nail" }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsx("strong", { children: "釘子 ×3" }), s.jsxs("span", { className: "block text-sm text-[var(--dim)]", children: ["需要卵石 2（你有 ", e.stones.pebble, "）· 目前釘子 ", e.misc.nail, " 份"] })] }), s.jsx("button", { type: "button", "aria-label": "製作釘子，需要卵石 2", onClick: () => vd("nail"), className: `shrink-0 rounded-full px-4 py-2 text-sm font-black text-white active:scale-95 ${e.stones.pebble >= 2 ? "bg-[var(--accent)]" : "bg-[#9aa88f]"}`, children: "製作" })] }), s.jsxs("li", { className: "flex items-center gap-3 rounded-xl bg-[var(--surface2)]/60 px-3 py-2.5", children: [s.jsx("span", { className: "h-11 w-11 shrink-0", children: s.jsx(at, { kind: "material", id: "screw" }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsx("strong", { children: "螺絲 ×2" }), s.jsxs("span", { className: "block text-sm text-[var(--dim)]", children: ["需要", e.codexStones.includes("granite") ? "花崗岩" : "？？？", " 1、釘子 2（你有", e.codexStones.includes("granite") ? "花崗岩" : "？？？", " ", e.stones.granite, "、釘子 ", e.misc.nail, "）· 目前螺絲 ", e.misc.screw, " 份"] })] }), s.jsx("button", { type: "button", "aria-label": "製作螺絲", onClick: () => vd("screw"), className: `shrink-0 rounded-full px-4 py-2 text-sm font-black text-white active:scale-95 ${e.stones.granite >= 1 && e.misc.nail >= 2 ? "bg-[var(--accent)]" : "bg-[#9aa88f]"}`, children: "製作" })] })] }), s.jsx(ZmatList, { game: e, onMake: vd }), s.jsx(ZcraftList, { game: e, onCraft: craftItem })] }), k === "codex" && s.jsxs("div", { children: [s.jsx("h2", { className: "font-display text-lg font-black", children: "農場圖鑑" }), s.jsxs("p", { className: "mb-1 text-sm text-[var(--dim)]", children: ["收集進度 ", Ci, "/", Ei, "。每收集 100 種，集市加成約 +1.7%（目前 +", (zf(e) * 100).toFixed(1), "%，最高 +50%）。 五星與特殊型態不額外佔數量：料理與魚達成五星會有彩虹框；作物要達成五星、且雙生／巨大／黃金／彩虹四種特殊型態都集齊，才會有彩虹框。未收集到的材料會顯示？？？。"] }), s.jsx(ZmileBanner, { game: e, onGo: () => jt("skills") }), s.jsx("div", { className: "mb-3 h-2.5 overflow-hidden rounded-full bg-[var(--surface2)]", role: "progressbar", "aria-label": "圖鑑收集進度", "aria-valuenow": Ci, "aria-valuemax": Ei, children: s.jsx("div", { className: "h-full rounded-full bg-[var(--gold)] transition-all", style: { width: `${Ci / Ei * 100}%` } }) }), s.jsxs("div", { className: "mb-3 flex flex-wrap items-center gap-1.5", children: [s.jsx("input", { type: "search", "aria-label": "搜尋圖鑑", placeholder: "搜尋名稱…", value: Ye, onChange: (i) => Kh(i.target.value), className: "min-w-32 flex-1 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-bold" }), [["crop", `作物 ${va.crop}/${se.length}`], ["dish", `料理 ${va.dish}/${bt.length}`], ["fish", `魚 ${va.fish}/${ht.length}`], ["material", `材料 ${va.material}/${Je.length + We.length + st.length + miscIds.length}`], ["crafted", `製作品 ${va.crafted}/${crIds.length}`], ["loot", `探索雜物 ${va.loot}/${ltIds.length}`], ["animal", `動物 ${va.animal}/${Ie.length}`], ["product", `畜產品 ${va.product}/${Ie.length}`], ["tool", `工具 ${va.tool}/${4 * (It + 1)}`]].map(([i, r]) => s.jsx("button", { type: "button", "aria-pressed": ha === i, onClick: () => Vh(i), className: `rounded-full px-3 py-1.5 text-sm font-black active:scale-95 ${ha === i ? "bg-[var(--accent)] text-white" : "bg-[var(--surface2)]"}`, children: r }, i))] }), ha === "crop" && s.jsx("div", { className: "grid grid-cols-3 gap-2 sm:grid-cols-5", children: se.filter((i) => !Ye || Q[i].name.includes(Ye.trim())).slice(0, Ye ? 9999 : 240).map((i) => {
     let r = e.codexCrops[i], p = fa(e.proficiency[i]), d = mi[p + 1], x = mi[p] ?? 0, S = d ? Math.min(100, (e.proficiency[i] - x) / (d - x) * 100) : 100, M = (r?.bestStar ?? 0) >= 5, z = !!r && Af.every((_) => r.variants.includes(_)), E = M && z;
-    return s.jsxs("div", { className: `rounded-xl px-2 py-2 text-center ${E ? "rainbow-frame" : r ? "bg-[var(--surface2)]/70" : "bg-[var(--surface2)]/40"}`, children: [s.jsx("span", { className: `mx-auto block h-11 w-11 ${r ? "" : "opacity-35 grayscale"}`, children: s.jsx(Qt, { crop: i, stage: "ready" }) }), s.jsxs("p", { className: "text-sm font-black", children: [Q[i].name, E ? " \uD83C\uDF08" : ""] }), r ? s.jsxs(s.Fragment, { children: [s.jsx(yi, { n: r.bestStar, className: "text-xs" }), s.jsxs("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: ["收穫 ", r.harvested, " 份"] })] }) : s.jsx("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: Q[i].unlockLevel > e.level ? `${Q[i].unlockLevel} 級解鎖種子` : "還沒收穫過" }), s.jsxs("p", { className: "mt-1 text-[11px] font-black", children: ["熟練 ", p, " 級"] }), s.jsx("div", { className: "mx-auto mt-0.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]/60", children: s.jsx("div", { className: "h-full rounded-full bg-[var(--accent)]", style: { width: `${S}%` } }) }), s.jsx("p", { className: "text-[10px] font-bold text-[var(--dim)]", children: d ? `${e.proficiency[i]}/${d} 點` : "熟練滿級" }), r && s.jsx("p", { className: "mt-0.5 flex flex-wrap justify-center gap-0.5", "aria-label": `特殊型態收集 ${r.variants.filter((_) => _ !== "normal").length}/4`, children: Af.map((_) => s.jsx("span", { className: "rounded-full px-1 text-[9px] font-black text-white", style: { background: r.variants.includes(_) ? pa[_].color : "#b9c2ae" }, children: r.variants.includes(_) ? pa[_].name : "？？" }, _)) })] }, i);
+    return s.jsxs("div", { className: `rounded-xl px-2 py-2 text-center ${E ? "rainbow-frame" : r ? "bg-[var(--surface2)]/70" : "bg-[var(--surface2)]/40"}`, children: [s.jsx("span", { className: `mx-auto block h-11 w-11 ${r ? "" : "opacity-35 grayscale"}`, children: s.jsx(Qt, { crop: i, stage: "ready" }) }), s.jsxs("p", { className: "text-sm font-black", children: [Q[i].name, E ? " \uD83C\uDF08" : ""] }), r ? s.jsxs(s.Fragment, { children: [s.jsx(yi, { n: r.bestStar, className: "text-xs" }), s.jsxs("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: ["收穫 ", r.harvested, " 份"] })] }) : s.jsx("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: Q[i].unlockLevel > skillLv(e, "farm") ? `種田熟練 ${Q[i].unlockLevel} 級解鎖種子` : "還沒收穫過" }), s.jsxs("p", { className: "mt-1 text-[11px] font-black", children: ["熟練 ", p, " 級"] }), s.jsx("div", { className: "mx-auto mt-0.5 h-1.5 w-full overflow-hidden rounded-full bg-[var(--border)]/60", children: s.jsx("div", { className: "h-full rounded-full bg-[var(--accent)]", style: { width: `${S}%` } }) }), s.jsx("p", { className: "text-[10px] font-bold text-[var(--dim)]", children: d ? `${e.proficiency[i]}/${d} 點` : "熟練滿級" }), r && s.jsx("p", { className: "mt-0.5 flex flex-wrap justify-center gap-0.5", "aria-label": `特殊型態收集 ${r.variants.filter((_) => _ !== "normal").length}/4`, children: Af.map((_) => s.jsx("span", { className: "rounded-full px-1 text-[9px] font-black text-white", style: { background: r.variants.includes(_) ? pa[_].color : "#b9c2ae" }, children: r.variants.includes(_) ? pa[_].name : "？？" }, _)) })] }, i);
   }) }), ha === "dish" && s.jsx("div", { className: "grid grid-cols-3 gap-2 sm:grid-cols-5", children: bt.filter((i) => !Ye || vt(i).name.includes(Ye.trim())).slice(0, Ye ? 9999 : 240).map((i) => {
     let r = e.codexDishes[i], p = vt(i), d = (r?.bestStar ?? 0) >= 5;
     return s.jsxs("div", { className: `rounded-xl px-2 py-2 text-center ${d ? "rainbow-frame" : r ? "bg-[var(--surface2)]/70" : "bg-[var(--surface2)]/40"}`, children: [s.jsx("span", { className: `mx-auto block h-11 w-11 ${r ? "" : "opacity-35 grayscale"}`, children: s.jsx(go, { dish: i }) }), s.jsxs("p", { className: "text-sm font-black", children: [p.name, d ? " \uD83C\uDF08" : ""] }), r ? s.jsxs(s.Fragment, { children: [s.jsx(yi, { n: r.bestStar, className: "text-xs" }), s.jsxs("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: ["做過 ", r.cooked, " 次"] })] }) : s.jsxs("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: ["還沒做過 · 有材料就能做"] })] }, i);
   }) }), ha === "fish" && s.jsx("div", { className: "grid grid-cols-3 gap-2 sm:grid-cols-5", children: ht.filter((i) => !Ye || tt(i).name.includes(Ye.trim())).slice(0, Ye ? 9999 : 240).map((i) => {
     let r = e.codexFish[i], p = (r?.bestStar ?? 0) >= 5;
     return s.jsxs("div", { className: `rounded-xl px-2 py-2 text-center ${p ? "rainbow-frame" : r ? "bg-[var(--surface2)]/70" : "bg-[var(--surface2)]/40"}`, children: [s.jsx("span", { className: `mx-auto block h-11 w-11 ${r ? "" : "opacity-35 grayscale"}`, children: s.jsx(xi, { fish: i }) }), s.jsxs("p", { className: "text-sm font-black", children: [tt(i).name, p ? " \uD83C\uDF08" : ""] }), s.jsx("p", { className: "text-[11px] font-black text-[#2e7fa8]", children: bi(i) }), r ? s.jsxs(s.Fragment, { children: [s.jsx(yi, { n: r.bestStar, className: "text-xs" }), s.jsxs("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: ["釣過 ", r.caught, " 條 · 最大 ", r.bestSize, " 公分"] })] }) : s.jsx("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: "還沒釣到" }), s.jsx("p", { className: "mt-0.5 text-[10px] font-bold leading-tight text-[var(--dim)]", children: gh(i) })] }, i);
-  }) }), ha === "material" && s.jsxs("div", { children: [s.jsx("h3", { className: "mb-1.5 font-black", children: "木材（砍樹採集，等級解鎖）" }), s.jsx("div", { className: "grid grid-cols-3 gap-2 sm:grid-cols-5", children: Je.filter((i) => !Ye || ue[i].name.includes(Ye.trim())).map((i) => {
+  }) }), ha === "material" && s.jsxs("div", { children: [s.jsx("h3", { className: "mb-1.5 font-black", children: "木材（砍樹採集，探索熟練解鎖）" }), s.jsx("div", { className: "grid grid-cols-3 gap-2 sm:grid-cols-5", children: Je.filter((i) => !Ye || ue[i].name.includes(Ye.trim())).map((i) => {
     let r = e.codexWoods.includes(i);
-    return s.jsxs("div", { className: `rounded-xl px-2 py-2 text-center ${r ? "bg-[var(--surface2)]/70" : "bg-[var(--surface2)]/40"}`, children: [s.jsx("span", { className: `mx-auto block h-11 w-11 ${r ? "" : "opacity-35 grayscale"}`, children: s.jsx(at, { kind: "wood", id: i }) }), s.jsx("p", { className: "text-sm font-black", children: r ? ue[i].name : "？？？" }), s.jsxs("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: [ue[i].tier, " 階 · ", ue[i].unlockLevel, " 級解鎖", r ? ` · 持有 ${e.woods[i]}` : ""] }), r && s.jsx("p", { className: "text-[10px] font-bold text-[var(--dim)]", children: ue[i].desc })] }, i);
-  }) }), s.jsx("h3", { className: "mb-1.5 mt-4 font-black", children: "石材（敲石頭採集，等級解鎖）" }), s.jsx("div", { className: "grid grid-cols-3 gap-2 sm:grid-cols-5", children: We.filter((i) => !Ye || fe[i].name.includes(Ye.trim())).map((i) => {
+    return s.jsxs("div", { className: `rounded-xl px-2 py-2 text-center ${r ? "bg-[var(--surface2)]/70" : "bg-[var(--surface2)]/40"}`, children: [s.jsx("span", { className: `mx-auto block h-11 w-11 ${r ? "" : "opacity-35 grayscale"}`, children: s.jsx(at, { kind: "wood", id: i }) }), s.jsx("p", { className: "text-sm font-black", children: r ? ue[i].name : "？？？" }), s.jsxs("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: [ue[i].tier, " 階 · 探索熟練 ", ue[i].unlockLevel, " 級解鎖", r ? ` · 持有 ${e.woods[i]}` : ""] }), r && s.jsx("p", { className: "text-[10px] font-bold text-[var(--dim)]", children: ue[i].desc })] }, i);
+  }) }), s.jsx("h3", { className: "mb-1.5 mt-4 font-black", children: "石材（敲石頭採集，探索熟練解鎖）" }), s.jsx("div", { className: "grid grid-cols-3 gap-2 sm:grid-cols-5", children: We.filter((i) => !Ye || fe[i].name.includes(Ye.trim())).map((i) => {
     let r = e.codexStones.includes(i);
-    return s.jsxs("div", { className: `rounded-xl px-2 py-2 text-center ${r ? "bg-[var(--surface2)]/70" : "bg-[var(--surface2)]/40"}`, children: [s.jsx("span", { className: `mx-auto block h-11 w-11 ${r ? "" : "opacity-35 grayscale"}`, children: s.jsx(at, { kind: "stone", id: i }) }), s.jsx("p", { className: "text-sm font-black", children: r ? fe[i].name : "？？？" }), s.jsxs("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: [fe[i].tier, " 階 · ", fe[i].unlockLevel, " 級解鎖", r ? ` · 持有 ${e.stones[i]}` : ""] }), r && s.jsx("p", { className: "text-[10px] font-bold text-[var(--dim)]", children: fe[i].desc })] }, i);
-  }) }), s.jsx("h3", { className: "mb-1.5 mt-4 font-black", children: "魚餌（等級解鎖）" }), s.jsx("ul", { className: "divide-y divide-[var(--border)]", children: [...st].sort((i, r) => K[i].unlockLevel - K[r].unlockLevel).filter((i) => !Ye || K[i].name.includes(Ye.trim())).map((i) => {
+    return s.jsxs("div", { className: `rounded-xl px-2 py-2 text-center ${r ? "bg-[var(--surface2)]/70" : "bg-[var(--surface2)]/40"}`, children: [s.jsx("span", { className: `mx-auto block h-11 w-11 ${r ? "" : "opacity-35 grayscale"}`, children: s.jsx(at, { kind: "stone", id: i }) }), s.jsx("p", { className: "text-sm font-black", children: r ? fe[i].name : "？？？" }), s.jsxs("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: [fe[i].tier, " 階 · 探索熟練 ", fe[i].unlockLevel, " 級解鎖", r ? ` · 持有 ${e.stones[i]}` : ""] }), r && s.jsx("p", { className: "text-[10px] font-bold text-[var(--dim)]", children: fe[i].desc })] }, i);
+  }) }), s.jsx("h3", { className: "mb-1.5 mt-4 font-black", children: "魚餌（探索熟練解鎖）" }), s.jsx("ul", { className: "divide-y divide-[var(--border)]", children: [...st].sort((i, r) => K[i].unlockLevel - K[r].unlockLevel).filter((i) => !Ye || K[i].name.includes(Ye.trim())).map((i) => {
     let r = e.codexBaits.includes(i);
-    return s.jsxs("li", { className: "flex items-center gap-3 py-2", children: [s.jsx("span", { className: `h-9 w-9 shrink-0 ${r ? "" : "opacity-35 grayscale"}`, children: s.jsx(at, { kind: "bait", id: i }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsx("strong", { className: "text-[15px]", children: r ? K[i].name : "？？？" }), s.jsxs("span", { className: "text-sm font-bold text-[var(--dim)]", children: [" · ", K[i].unlockLevel, " 級解鎖"] }), s.jsx("span", { className: "block text-sm text-[var(--dim)]", children: r ? `${K[i].desc} · ${ec[K[i].cat]} · 來源：${K[i].source}` : `來源：${K[i].source}` })] }), s.jsxs("span", { className: "shrink-0 text-sm font-black tabular-nums", children: ["持有 ", e.baits[i]] })] }, i);
+    return s.jsxs("li", { className: "flex items-center gap-3 py-2", children: [s.jsx("span", { className: `h-9 w-9 shrink-0 ${r ? "" : "opacity-35 grayscale"}`, children: s.jsx(at, { kind: "bait", id: i }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsx("strong", { className: "text-[15px]", children: r ? K[i].name : "？？？" }), s.jsxs("span", { className: "text-sm font-bold text-[var(--dim)]", children: [" · 探索熟練 ", K[i].unlockLevel, " 級解鎖"] }), s.jsx("span", { className: "block text-sm text-[var(--dim)]", children: r ? `${K[i].desc} · ${ec[K[i].cat]} · 來源：${K[i].source}` : `來源：${K[i].source}` })] }), s.jsxs("span", { className: "shrink-0 text-sm font-black tabular-nums", children: ["持有 ", e.baits[i]] })] }, i);
   }) }), s.jsx("h3", { className: "mb-1.5 mt-4 font-black", children: "加工材料" }), s.jsx("div", { className: "grid grid-cols-3 gap-2 sm:grid-cols-5", children: miscIds.filter((i) => !Ye || ja[i].name.includes(Ye.trim())).map((i) => {
     let r = e.codexMisc.includes(i);
-    return s.jsxs("div", { className: `rounded-xl px-2 py-2 text-center ${r ? "bg-[var(--surface2)]/70" : "bg-[var(--surface2)]/40"}`, children: [s.jsx("span", { className: `mx-auto block h-11 w-11 ${r ? "" : "opacity-35 grayscale"}`, children: s.jsx(at, { kind: "material", id: i }) }), s.jsx("p", { className: "text-sm font-black", children: r ? ja[i].name : "？？？" }), s.jsxs("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: ["製作頁加工", r ? ` · 持有 ${e.misc[i]}` : ` · ${ja[i].unlockLevel} 級解鎖`] })] }, i);
-  }) })] }), ha === "crafted" && s.jsx(ZcodexItems, { game: e, kind: "crafted", search: Ye }), ha === "loot" && s.jsx(ZcodexItems, { game: e, kind: "loot", search: Ye }), ha === "animal" && s.jsxs("div", { children: [s.jsx("p", { className: "mb-2 text-sm text-[var(--dim)]", children: "在探索頁的動物店購買，買過就登錄圖鑑；穀倉在田地頁，左右滑場景切換。共 228 種，隨等級慢慢解鎖到 700 級。" }), s.jsx("div", { className: "grid grid-cols-3 gap-2 sm:grid-cols-5", children: Ie.filter((i) => !Ye || Te(i).name.includes(Ye.trim())).slice(0, Ye ? 9999 : 240).map((i) => {
+    return s.jsxs("div", { className: `rounded-xl px-2 py-2 text-center ${r ? "bg-[var(--surface2)]/70" : "bg-[var(--surface2)]/40"}`, children: [s.jsx("span", { className: `mx-auto block h-11 w-11 ${r ? "" : "opacity-35 grayscale"}`, children: s.jsx(at, { kind: "material", id: i }) }), s.jsx("p", { className: "text-sm font-black", children: r ? ja[i].name : "？？？" }), s.jsxs("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: ["製作頁加工", r ? ` · 持有 ${e.misc[i]}` : ` · 製作熟練 ${ja[i].unlockLevel} 級解鎖`] })] }, i);
+  }) })] }), ha === "crafted" && s.jsx(ZcodexItems, { game: e, kind: "crafted", search: Ye }), ha === "loot" && s.jsx(ZcodexItems, { game: e, kind: "loot", search: Ye }), ha === "animal" && s.jsxs("div", { children: [s.jsx("p", { className: "mb-2 text-sm text-[var(--dim)]", children: "在探索頁的動物店購買，買過就登錄圖鑑；穀倉在田地頁，左右滑場景切換。共 228 種，隨養殖熟練慢慢解鎖到 700 級。" }), s.jsx("div", { className: "grid grid-cols-3 gap-2 sm:grid-cols-5", children: Ie.filter((i) => !Ye || Te(i).name.includes(Ye.trim())).slice(0, Ye ? 9999 : 240).map((i) => {
     let r = Te(i), p = e.codexAnimals.includes(i), d = e.animals.filter((x) => x.speciesId === i).length;
-    return s.jsxs("div", { className: `rounded-xl px-2 py-2 text-center ${p ? "bg-[var(--surface2)]/70" : "bg-[var(--surface2)]/40"}`, children: [s.jsx("span", { className: `mx-auto block h-11 w-11 ${p ? "" : "opacity-35 grayscale"}`, children: s.jsx(wi, { species: i }) }), s.jsx("p", { className: "text-sm font-black", children: r.name }), s.jsxs("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: [fo[r.type], " · ", r.unlockLevel, " 級解鎖", d > 0 ? ` · 養了 ${d} 隻` : p ? " · 曾經養過" : ""] })] }, i);
+    return s.jsxs("div", { className: `rounded-xl px-2 py-2 text-center ${p ? "bg-[var(--surface2)]/70" : "bg-[var(--surface2)]/40"}`, children: [s.jsx("span", { className: `mx-auto block h-11 w-11 ${p ? "" : "opacity-35 grayscale"}`, children: s.jsx(wi, { species: i }) }), s.jsx("p", { className: "text-sm font-black", children: r.name }), s.jsxs("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: [fo[r.type], " · 養殖熟練 ", r.unlockLevel, " 級解鎖", d > 0 ? ` · 養了 ${d} 隻` : p ? " · 曾經養過" : ""] })] }, i);
   }) })] }), ha === "product" && s.jsxs("div", { children: [s.jsx("p", { className: "mb-2 text-sm text-[var(--dim)]", children: "動物每天產出的畜產品，餵食後隔天產出，產過就登錄圖鑑。" }), s.jsx("div", { className: "grid grid-cols-3 gap-2 sm:grid-cols-5", children: Ie.filter((i) => !Ye || Te(i).productName.includes(Ye.trim())).slice(0, Ye ? 9999 : 240).map((i) => {
     let r = Te(i), p = e.codexProducts.includes(i);
     return s.jsxs("div", { className: `rounded-xl px-2 py-2 text-center ${p ? "bg-[var(--surface2)]/70" : "bg-[var(--surface2)]/40"}`, children: [s.jsx("span", { className: `mx-auto block h-11 w-11 ${p ? "" : "opacity-35 grayscale"}`, children: s.jsx(xo, { species: i }) }), s.jsx("p", { className: "text-sm font-black", children: r.productName }), s.jsx("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: p ? `${r.name}產出 · 持有 ${le(e.animalProducts[i])} 份` : "還沒產出過" })] }, i);
@@ -4020,7 +4077,7 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
     if (i.target.value = "", !r)
       return;
     r.text().then((p) => cd(p)).catch(() => D("存檔檔案讀取失敗，請再試一次"));
-  } })] }), s.jsx("p", { className: "mt-2 text-xs leading-relaxed text-[var(--dim)]", children: "匯入前會先顯示農場資訊讓你確認，不會直接覆寫目前進度。" })] }), s.jsxs("details", { className: "mt-4 rounded-xl bg-[var(--surface2)]/60 px-3.5 py-2.5", children: [s.jsx("summary", { className: "cursor-pointer font-black", children: "怎麼玩" }), s.jsxs("ul", { className: "mt-2 list-disc space-y-1 pl-5 text-[15px] leading-relaxed", children: [s.jsx("li", { children: "田都已經鋤好了。按下方「換種子」選種子，再用智能手按住滑過田地連續播種；種子用完會自動換下一種，但那次滑動會先停下，重新滑動才繼續種。" }), s.jsx("li", { children: "田地操作都用「智能手」：滑過去會自動判斷每塊地該播種、澆水還是收穫，不需要另外切換種植、澆水或收穫工具；想換作物時按「換種子」。" }), s.jsx("li", { children: "作物澆了水才會長；下雨天全自動澆水，生長還更快。" }), s.jsx("li", { children: "等級上限 999 級，升級比以前慢很多，慢慢累積。作物、果樹、蘑菇三類各自平均分配在 1～700 級解鎖，早期不會一次塞太多；多數東西都隨等級慢慢解鎖，一路到約 700 級都還有新動物與新製作品；料理不依等級解鎖，有材料就能做。圖鑑總共 3000 種：作物 500、料理 500、魚 600、材料 124、製作品 400、探索雜物 300、動物 228、畜產品 228、工具 120。五星與特殊型態不另外佔數量；料理與魚達成五星會有彩虹框，作物則要五星加四種特殊型態都集齊才有彩虹框。" }), s.jsx("li", { children: "播種時隨機出現雙生、巨大、黃金、彩虹型態。田地最多擴充到 100 格，100 格都在同一頁；升級會陸續解鎖新作物、新魚、新材料與新工具階級。" }), s.jsx("li", { children: "收成、料理、魚、畜產品、製作品、探索雜物、木材、石材、魚餌與材料都統一放進背包，在背包頁處理；倉庫有容量上限。" }), s.jsx("li", { children: "任務在下方「任務」頁，分三個子頁：訂單板每季整板換新（9 張），會盡量挑當季、目前等級與工具取得得到的資源，完成後保留到換季並排到最下面，未完成的一直在最上面；冒險任務是跟村裡的人聊天接的劇情任務，一路解到 684 級；目標一步步往首富之路前進。" }), s.jsx("li", { children: "探索頁下方工具列上方依序切換釣魚、野外探索、種子店、動物店；種子店裡分作物種子、花朵種子、果樹苗、菌種包四個分頁，列表只顯示簡易資訊與背包持有數，點一列再選購買數量（「10 包」是選數量），按下方「購買十包」直接買十包並自動關閉視窗。任務與經營的分頁也固定在下方，不用捲回頁面最上方。釣魚按「換餌」選魚餌，池塘和拋竿在同一畫面。" }), s.jsx("li", { children: "野外探索有場景圖，土堆、樹與礦石同時出現，點哪個就採哪個，各有挖土、砍樹、敲石頭動畫。野外採集主要得一種、一個，還有機會額外發現探索雜物；釣魚也可能撈到水邊寶物。每個地區／釣點能拿到的東西各自獨立，下方清單就是全部物資，不會拿到其他地區的；地區內下一階未解鎖的偶爾能越級採到。探索雜物可以賣錢、交訂單板、做料理與製作品。" }), s.jsx("li", { children: "斧頭、鎬子、鍋子走階級制，每一階有等級門檻與固定配方，做完才顯示下一階，未知材料顯示？？？；釣竿可自選材料。製作頁還有材料加工與 400 件製作品的製作列表，親手打造家具、庭園與裝飾。" }), s.jsx("li", { children: "魚受季節、天氣、晝夜、魚餌種類與釣竿材質影響，圖鑑裡有出沒提示。" }), s.jsx("li", { children: "果樹不種田地，種在田地頁上方的「果園」分頁（5×5 格）：種下後第 3 天首次採收，之後每 2 天再採一次，共 3 次，換季就枯萎，所以季節第 1 天種下剛好採滿。蘑菇種在「地窖」菌床：選菌種與基質接種，隔天出菇、每 2 天一潮、共 3 潮，全年可養；睡前把濕度維持在 60～80%（噴霧加濕、通風降濕），菇的品質與產量更好，採收還有機會回收菌種包。" }), s.jsx("li", { children: "田地、果園、地窖、穀倉都在同一頁：對場景圖示左右滑，或按上方分頁切換。動物在探索頁動物店購買，每天餵食農作物，隔天產畜產品，沒餵就不產；撫摸、刷洗、餵食增加好感，最高十心。要擴建穀倉請到經營的增量頁，穀倉裡會顯示已擁有與最高可擁有的數量。" }), s.jsx("li", { children: "倉庫擴大都在增量頁：可以用金幣擴建，也可以用釘子、螺絲、木材、石材擴大。" }), s.jsx("li", { children: "一天約現實 8 分鐘，7 天換一季。種植、澆水、料理、製作各耗 1 體力；體力用完就點田地場景裡的房子睡覺，隔天補滿並換新天氣與行情，動物也會結算產出。" }), s.jsx("li", { children: "經營頁有「熟練」分頁：種田、釣魚、探索、製作、料理、養殖六種技能各自升級並帶來增益；圖鑑各分類達成里程碑、作物集齊五星加四種特殊型態，都能在那裡領獎勵與徽章。" }), s.jsx("li", { children: "任務頁有「村民」分頁：四季活動（春日花祭、夏日釣魚大賽、秋日豐收祭、冬日市集）有專屬加成與目標獎勵；每天送村民禮物、完成訂單與冒險任務可提升好感，解鎖折扣與各種好處；好感越高，聊天時越會聽到他們的八卦、村莊傳說與私房話。" }), s.jsx("li", { children: "探索與釣魚都有地點分區，隨等級與工具逐步解鎖，一路到 700 級都還有新地點；釣魚共 25 個釣點、每個釣點只有 24 種魚，機率不被分散。地點選單收合成一行，點「換地點」才展開清單，池塘圖和拋竿按鈕不會被推遠。雨天、流星雨、彩虹、豐收日等稀有事件會隨機出現，手機版不佔下方工具列，電腦版才會在工具列上方以深青色提示。" }), s.jsx("li", { children: "公開版的存檔在每位玩家自己的瀏覽器裡。換裝置或清除瀏覽器資料前，到「經營 → 增量」最下方匯出存檔碼或下載存檔檔案備份。" })] })] })] })] })] })] }, k), s.jsx("div", { className: "shrink-0 border-t border-[var(--border)] bg-[var(--surface)] shadow-[0_-4px_18px_rgba(60,40,10,0.12)]", children: s.jsxs("div", { className: "mx-auto max-w-4xl px-3 pb-2 pt-2", children: [k === "field" && N === "field" && s.jsxs("div", { className: "grid grid-cols-2 gap-1.5", role: "group", "aria-label": "農具", children: [s.jsxs("button", { type: "button", "aria-label": "智能手，自動判斷播種、澆水與收穫", "aria-pressed": true, onClick: () => l("smart"), className: "flex items-center justify-center gap-1.5 rounded-xl bg-[var(--soil)] px-1 py-1.5 font-black text-white shadow transition active:scale-95", children: [s.jsx("span", { className: "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20 font-display text-xs", "aria-hidden": "true", children: "手" }), s.jsx("span", { className: "whitespace-nowrap text-sm leading-none", children: "智能手" }), s.jsx("span", { className: "hidden whitespace-nowrap text-xs font-bold text-white/75 min-[430px]:inline", children: "播種·澆水·收穫" })] }), s.jsxs("button", { type: "button", "aria-label": e.seeds[n] > 0 ? `換種子，目前是${Q[n].name}種子，持有 ${e.seeds[n]} 包，按下換其他種子` : "換種子，目前沒有種子，按下選種子", onClick: () => u(true), className: "flex min-w-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--surface2)] px-1 py-1 font-black transition active:scale-95", children: [e.seeds[n] > 0 ? s.jsx("span", { className: "h-8 w-8 shrink-0", "aria-hidden": "true", children: s.jsx(Qt, { crop: n, stage: "ready" }) }) : s.jsxs("svg", { viewBox: "0 0 60 60", className: "h-8 w-8 shrink-0", "aria-hidden": "true", children: [s.jsx("path", { d: "M30 52 V34", stroke: "#4a7d3a", strokeWidth: "4", strokeLinecap: "round" }), s.jsx("path", { d: "M30 38 C20 38 15 30 15 22 C24 22 30 28 30 38Z", fill: "#7cc46a" }), s.jsx("path", { d: "M30 34 C40 34 45 26 45 18 C36 18 30 24 30 34Z", fill: "#5da84e" })] }), s.jsx("span", { className: "whitespace-nowrap text-sm leading-none", children: "換種子" }), e.seeds[n] > 0 && s.jsxs("span", { className: "min-w-0 truncate text-xs font-bold leading-none text-[var(--dim)]", children: [Q[n].name, " ×", e.seeds[n]] })] })] }), (oc || kd) && s.jsx("div", { className: "flex gap-1.5 overflow-x-auto rounded-2xl bg-[var(--surface2)] p-1", role: "tablist", "aria-label": oc ? "任務分頁" : "經營分頁", children: (oc ? [["orders", "訂單板"], ["story", "冒險任務"], ["villagers", "村民"], ["quests", "目標"]] : Nb).map(([i, r]) => s.jsxs("button", { type: "button", role: "tab", "aria-selected": k === i, onClick: () => {
+  } })] }), s.jsx("p", { className: "mt-2 text-xs leading-relaxed text-[var(--dim)]", children: "匯入前會先顯示農場資訊讓你確認，不會直接覆寫目前進度。" })] }), s.jsxs("details", { className: "mt-4 rounded-xl bg-[var(--surface2)]/60 px-3.5 py-2.5", children: [s.jsx("summary", { className: "cursor-pointer font-black", children: "怎麼玩" }), s.jsxs("ul", { className: "mt-2 list-disc space-y-1 pl-5 text-[15px] leading-relaxed", children: [s.jsx("li", { children: "田都已經鋤好了。按下方「換種子」選種子，再用智能手按住滑過田地連續播種；種子用完會自動換下一種，但那次滑動會先停下，重新滑動才繼續種。" }), s.jsx("li", { children: "田地操作都用「智能手」：滑過去會自動判斷每塊地該播種、澆水還是收穫，不需要另外切換種植、澆水或收穫工具；想換作物時按「換種子」。" }), s.jsx("li", { children: "作物澆了水才會長；下雨天全自動澆水，生長還更快。" }), s.jsx("li", { children: "總等級上限 999 級，只代表整體進度（體力、稱號、冒險任務門檻），不解鎖內容。新內容看技能熟練度（各 1～700 級）：作物、果樹、蘑菇看種田熟練（三類各自平均分配在 1～700 級，早期不會一次塞太多），動物看養殖熟練，魚與釣魚地點看釣魚熟練，探索地點與木材／石材／魚餌看探索熟練，材料、製作品與工具階級看製作熟練；料理不鎖熟練，有材料就能做。常做什麼，那一項就慢慢解鎖新東西，一路到約 700 級都還有新內容。圖鑑總共 3000 種：作物 500、料理 500、魚 600、材料 124、製作品 400、探索雜物 300、動物 228、畜產品 228、工具 120。五星與特殊型態不另外佔數量；料理與魚達成五星會有彩虹框，作物則要五星加四種特殊型態都集齊才有彩虹框。" }), s.jsx("li", { children: "播種時隨機出現雙生、巨大、黃金、彩虹型態。田地最多擴充到 100 格，100 格都在同一頁；各種田、釣魚、探索、製作、養殖，熟練度提升就會陸續解鎖新作物、新魚、新材料、新動物與新工具階級。" }), s.jsx("li", { children: "收成、料理、魚、畜產品、製作品、探索雜物、木材、石材、魚餌與材料都統一放進背包，在背包頁處理；倉庫有容量上限。" }), s.jsx("li", { children: "任務在下方「任務」頁，分三個子頁：訂單板每季整板換新（9 張），會盡量挑當季、目前技能熟練與工具取得得到的資源，完成後保留到換季並排到最下面，未完成的一直在最上面；冒險任務是跟村裡的人聊天接的劇情任務，一路解到 684 級；目標一步步往首富之路前進。" }), s.jsx("li", { children: "探索頁下方工具列上方依序切換釣魚、野外探索、種子店、動物店；種子店裡分作物種子、花朵種子、果樹苗、菌種包四個分頁，列表只顯示簡易資訊與背包持有數，點一列再選購買數量（「10 包」是選數量），按下方「購買十包」直接買十包並自動關閉視窗。任務與經營的分頁也固定在下方，不用捲回頁面最上方。釣魚按「換餌」選魚餌，池塘和拋竿在同一畫面。" }), s.jsx("li", { children: "野外探索有場景圖，土堆、樹與礦石同時出現，點哪個就採哪個，各有挖土、砍樹、敲石頭動畫。野外採集主要得一種、一個，還有機會額外發現探索雜物；釣魚也可能撈到水邊寶物。每個地區／釣點能拿到的東西各自獨立，下方清單就是全部物資，不會拿到其他地區的；地區內下一階未解鎖的偶爾能越級採到。探索雜物可以賣錢、交訂單板、做料理與製作品。" }), s.jsx("li", { children: "斧頭、鎬子、鍋子走階級制，每一階有製作熟練門檻與固定配方，做完才顯示下一階，未知材料顯示？？？；釣竿可自選材料。製作頁還有材料加工與 400 件製作品的製作列表，親手打造家具、庭園與裝飾。" }), s.jsx("li", { children: "魚受季節、天氣、晝夜、魚餌種類與釣竿材質影響，圖鑑裡有出沒提示。" }), s.jsx("li", { children: "果樹不種田地，種在田地頁上方的「果園」分頁（5×5 格）：種下後第 3 天首次採收，之後每 2 天再採一次，共 3 次，換季就枯萎，所以季節第 1 天種下剛好採滿。蘑菇種在「地窖」菌床：選菌種與基質接種，隔天出菇、每 2 天一潮、共 3 潮，全年可養；睡前把濕度維持在 60～80%（噴霧加濕、通風降濕），菇的品質與產量更好，採收還有機會回收菌種包。" }), s.jsx("li", { children: "田地、果園、地窖、穀倉都在同一頁：對場景圖示左右滑，或按上方分頁切換。動物在探索頁動物店購買，每天餵食農作物，隔天產畜產品，沒餵就不產；撫摸、刷洗、餵食增加好感，最高十心。要擴建穀倉請到經營的增量頁，穀倉裡會顯示已擁有與最高可擁有的數量。" }), s.jsx("li", { children: "倉庫擴大都在增量頁：可以用金幣擴建，也可以用釘子、螺絲、木材、石材擴大。" }), s.jsx("li", { children: "一天約現實 8 分鐘，7 天換一季。種植、澆水、料理、製作各耗 1 體力；體力用完就點田地場景裡的房子睡覺，隔天補滿並換新天氣與行情，動物也會結算產出。" }), s.jsx("li", { children: "經營頁有「熟練」分頁：種田、釣魚、探索、製作、料理、養殖六種技能各自升級、帶來增益並解鎖對應新內容；圖鑑各分類達成里程碑、作物集齊五星加四種特殊型態，都能在那裡領獎勵與徽章。" }), s.jsx("li", { children: "任務頁有「村民」分頁：四季活動（春日花祭、夏日釣魚大賽、秋日豐收祭、冬日市集）有專屬加成與目標獎勵；每天送村民禮物、完成訂單與冒險任務可提升好感，解鎖折扣與各種好處；好感越高，聊天時越會聽到他們的八卦、村莊傳說與私房話。" }), s.jsx("li", { children: "探索與釣魚都有地點分區，探索地點隨探索熟練、釣魚地點隨釣魚熟練與工具逐步解鎖，一路到 700 級都還有新地點；釣魚共 25 個釣點、每個釣點只有 24 種魚，機率不被分散。地點選單收合成一行，點「換地點」才展開清單，池塘圖和拋竿按鈕不會被推遠。雨天、流星雨、彩虹、豐收日等稀有事件會隨機出現，手機版不佔下方工具列，電腦版才會在工具列上方以深青色提示。" }), s.jsx("li", { children: "公開版的存檔在每位玩家自己的瀏覽器裡。換裝置或清除瀏覽器資料前，到「經營 → 增量」最下方匯出存檔碼或下載存檔檔案備份。" })] })] })] })] })] })] }, k), s.jsx("div", { className: "shrink-0 border-t border-[var(--border)] bg-[var(--surface)] shadow-[0_-4px_18px_rgba(60,40,10,0.12)]", children: s.jsxs("div", { className: "mx-auto max-w-4xl px-3 pb-2 pt-2", children: [k === "field" && N === "field" && s.jsxs("div", { className: "grid grid-cols-2 gap-1.5", role: "group", "aria-label": "農具", children: [s.jsxs("button", { type: "button", "aria-label": "智能手，自動判斷播種、澆水與收穫", "aria-pressed": true, onClick: () => l("smart"), className: "flex items-center justify-center gap-1.5 rounded-xl bg-[var(--soil)] px-1 py-1.5 font-black text-white shadow transition active:scale-95", children: [s.jsx("span", { className: "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20 font-display text-xs", "aria-hidden": "true", children: "手" }), s.jsx("span", { className: "whitespace-nowrap text-sm leading-none", children: "智能手" }), s.jsx("span", { className: "hidden whitespace-nowrap text-xs font-bold text-white/75 min-[430px]:inline", children: "播種·澆水·收穫" })] }), s.jsxs("button", { type: "button", "aria-label": e.seeds[n] > 0 ? `換種子，目前是${Q[n].name}種子，持有 ${e.seeds[n]} 包，按下換其他種子` : "換種子，目前沒有種子，按下選種子", onClick: () => u(true), className: "flex min-w-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--surface2)] px-1 py-1 font-black transition active:scale-95", children: [e.seeds[n] > 0 ? s.jsx("span", { className: "h-8 w-8 shrink-0", "aria-hidden": "true", children: s.jsx(Qt, { crop: n, stage: "ready" }) }) : s.jsxs("svg", { viewBox: "0 0 60 60", className: "h-8 w-8 shrink-0", "aria-hidden": "true", children: [s.jsx("path", { d: "M30 52 V34", stroke: "#4a7d3a", strokeWidth: "4", strokeLinecap: "round" }), s.jsx("path", { d: "M30 38 C20 38 15 30 15 22 C24 22 30 28 30 38Z", fill: "#7cc46a" }), s.jsx("path", { d: "M30 34 C40 34 45 26 45 18 C36 18 30 24 30 34Z", fill: "#5da84e" })] }), s.jsx("span", { className: "whitespace-nowrap text-sm leading-none", children: "換種子" }), e.seeds[n] > 0 && s.jsxs("span", { className: "min-w-0 truncate text-xs font-bold leading-none text-[var(--dim)]", children: [Q[n].name, " ×", e.seeds[n]] })] })] }), (oc || kd) && s.jsx("div", { className: "flex gap-1.5 overflow-x-auto rounded-2xl bg-[var(--surface2)] p-1", role: "tablist", "aria-label": oc ? "任務分頁" : "經營分頁", children: (oc ? [["orders", "訂單板"], ["story", "冒險任務"], ["villagers", "村民"], ["quests", "目標"]] : Nb).map(([i, r]) => s.jsxs("button", { type: "button", role: "tab", "aria-selected": k === i, onClick: () => {
     jt(i), requestAnimationFrame(() => {
       let t = document.querySelector("[data-main-scroll]");
       t && (t.scrollTop = 0);
@@ -4037,9 +4094,9 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
   }, className: `relative flex items-center justify-center gap-1 rounded-xl px-0.5 py-2 font-black transition active:scale-95 ${d ? "bg-[var(--accent)] text-white shadow" : "bg-[var(--surface2)]"}`, children: [s.jsx("span", { className: `flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-display text-xs ${d ? "bg-white/20" : "bg-[var(--surface)]"}`, "aria-hidden": "true", children: p }), s.jsx("span", { className: "whitespace-nowrap text-[13px] leading-none", children: r }), (i === "orders" && (tn || storyReady || festReady) || i === "manage" && mileReady) && s.jsx("span", { className: "absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-[var(--tomato)]", "aria-label": "有獎勵可領" }), i === "field" && q.pendingProducts > 0 && s.jsx("span", { className: "absolute -right-0.5 -top-1 rounded-full bg-[var(--tomato)] px-1.5 text-[11px] font-black text-white", children: q.pendingProducts })] }, i)) })] }) }), o && s.jsx("div", { className: "fixed inset-0 z-50 flex items-end justify-center bg-black/50 px-3 pb-3 sm:items-center", role: "dialog", "aria-modal": "true", "aria-label": "換種子", children: s.jsxs("div", { className: "max-h-[80vh] w-full max-w-md overflow-y-auto rounded-2xl bg-[var(--surface)] p-4 shadow-xl", children: [s.jsxs("div", { className: "flex items-center gap-2", children: [s.jsx("h2", { className: "flex-1 font-display text-lg font-black", children: "換種子" }), s.jsx("button", { type: "button", "aria-label": "關閉換種子", onClick: () => u(false), className: "rounded-full bg-[var(--surface2)] px-3 py-1.5 text-sm font-black active:scale-95", children: "關閉" })] }), s.jsx("p", { className: "mt-1 text-sm text-[var(--dim)]", children: "只顯示有庫存的田地種子（果樹苗在果園種、菌種包在地窖接種）。換好後用智能手滑過田地連續種；種子用完會自動換下一種，但那次滑動會先停下。" }), sc.length === 0 ? s.jsxs("div", { className: "mt-4 text-center", children: [s.jsx("p", { className: "font-bold text-[var(--dim)]", children: "沒有種子了" }), s.jsx("button", { type: "button", onClick: () => {
     u(false), jt("shop");
   }, className: "mt-3 rounded-full bg-[var(--accent)] px-5 py-2.5 font-black text-white active:scale-95", children: "去探索頁種子店買" })] }) : s.jsx("div", { className: "mt-3 grid grid-cols-3 gap-2", children: sc.map((i) => s.jsxs("button", { type: "button", "aria-label": `選${Q[i].name}種子，持有 ${e.seeds[i]} 包，${Q[i].growSec} 秒成熟`, "aria-pressed": n === i, onClick: () => Sb(i), className: `rounded-2xl px-2 py-2.5 text-center active:scale-95 ${n === i ? "bg-[var(--accent)] text-white shadow" : "bg-[var(--surface2)]/70"}`, children: [s.jsx("span", { className: "mx-auto block h-11 w-11", children: s.jsx(Qt, { crop: i, stage: "ready" }) }), s.jsx("span", { className: "block text-sm font-black", children: Q[i].name }), s.jsxs("span", { className: `block text-xs font-bold ${n === i ? "text-white/85" : "text-[var(--dim)]"}`, children: ["×", e.seeds[i], " 包 · ", Q[i].growSec, " 秒"] })] }, i)) })] }) }), buySeed && (() => {
-    let r = Q[buySeed], locked = r.unlockLevel > e.level, owned = e.seeds[buySeed], total = r.seedCost * buyQty, afford = e.coins >= total, maxBuy = Math.max(0, Math.floor(e.coins / r.seedCost)), market = (e.market[buySeed] ?? 1) >= 1.18 ? "行情大漲" : (e.market[buySeed] ?? 1) <= 0.85 ? "行情低迷" : "行情平穩";
-    return s.jsx("div", { className: "fixed inset-0 z-50 flex items-end justify-center bg-black/50 px-3 pb-3 sm:items-center", role: "dialog", "aria-modal": "true", "aria-label": `購買${r.name}${seedKindLabel(buySeed)}`, onClick: () => setBuySeed(null), children: s.jsxs("div", { className: "max-h-[85vh] w-full max-w-md overflow-y-auto rounded-2xl bg-[var(--surface)] p-4 shadow-xl", onClick: (i) => i.stopPropagation(), children: [s.jsxs("div", { className: "flex items-start gap-3", children: [s.jsx("span", { className: `h-14 w-14 shrink-0 ${locked ? "grayscale" : ""}`, "aria-hidden": "true", children: s.jsx(Qt, { crop: buySeed, stage: "ready" }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsxs("span", { className: "flex flex-wrap items-center gap-1.5", children: [s.jsx("strong", { className: "font-display text-lg font-black leading-tight", children: r.name, }), s.jsx("span", { className: `rounded-full px-2 py-0.5 text-xs font-black ${isFlowerSeed(buySeed) ? "bg-[#f6d9e8] text-[#a03d6b]" : isFruitSeed(buySeed) ? "bg-[#fde8c8] text-[#8a5a12]" : isMushroomSeed(buySeed) ? "bg-[#e4ddf2] text-[#55448a]" : "bg-[#dcefd2] text-[#2f6b24]"}`, children: seedKindLabel(buySeed) })] }), s.jsx("span", { className: "mt-0.5 block text-sm text-[var(--dim)]", children: r.desc })] }), s.jsx("button", { type: "button", "aria-label": "關閉購買視窗", onClick: () => setBuySeed(null), className: "shrink-0 rounded-full bg-[var(--surface2)] px-3 py-1.5 text-sm font-black active:scale-95", children: "關閉" })] }), s.jsxs("div", { className: "mt-3 grid grid-cols-3 gap-1.5 text-center text-sm", children: [isFruitSeed(buySeed) ? ["第 3 天首採", "每 2 天再採 · 共 3 次"] : isMushroomSeed(buySeed) ? ["隔天出菇", "每 2 天一潮 · 共 3 潮"] : [`${r.growSec} 秒`, "成熟時間"], isMushroomSeed(buySeed) ? ["全年可養", "地窖恒溫恒濕"] : [`${Fn[r.favSeason]}天加成`, "喜好季節"], [`${r.sellPrice.toLocaleString()} 金`, "收穫售價／份"], [`熟練 ${fa(e.proficiency[buySeed])} 級`, "收越多星級越好"], [market, "今日行情"], [`經驗 +${r.exp}`, "收穫經驗"]].map(([v, label]) => s.jsxs("span", { className: "rounded-xl bg-[var(--surface2)]/70 px-1 py-1.5", children: [s.jsx("strong", { className: "block text-[15px] leading-tight", children: v }), s.jsx("span", { className: "block text-xs font-bold text-[var(--dim)]", children: label })] }, label)) }), s.jsxs("div", { className: "mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-[var(--surface2)]/60 px-3 py-2 text-sm font-black", children: [s.jsxs("span", { className: "flex items-center gap-1", children: [s.jsxs("svg", { viewBox: "0 0 24 24", className: "h-4 w-4 shrink-0", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [s.jsx("path", { d: "M9 5V4a3 3 0 0 1 6 0v1" }), s.jsx("path", { d: "M5 21v-7a7 7 0 0 1 14 0v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1Z" }), s.jsx("path", { d: "M9 21v-4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4" })] }), "背包持有 ×", owned, " ", seedUnitLabel(buySeed)] }), s.jsxs("span", { className: "ml-auto flex items-center gap-1 tabular-nums", children: [s.jsx("span", { className: "flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[var(--gold)] text-[10px] font-black text-[#7a4a00]", "aria-hidden": "true", children: "金" }), e.coins.toLocaleString()] })] }), locked ? s.jsxs("p", { className: "mt-3 rounded-xl bg-[var(--surface2)]/60 px-3 py-3 text-center font-black text-[var(--dim)]", children: [r.unlockLevel, " 級解鎖後才能購買（目前 ", e.level, " 級）"] }) : s.jsxs("div", { children: [s.jsxs("div", { className: "mt-3 flex items-center gap-2", children: [s.jsx("span", { className: "font-black", children: "購買數量" }), s.jsx("button", { type: "button", "aria-label": `少買 1 ${seedUnitLabel(buySeed)}`, onClick: () => setBuyQty((q) => Math.max(1, q - 1)), className: "flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface2)] text-lg font-black active:scale-95", children: "−" }), s.jsx("input", { type: "number", inputMode: "numeric", min: 1, max: 9999, "aria-label": `購買數量（${seedUnitLabel(buySeed)}）`, value: buyQty, onChange: (i) => setBuyQty(Math.min(9999, Math.max(1, Math.floor(Number(i.target.value)) || 1))), className: "w-20 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-center font-black tabular-nums" }), s.jsx("button", { type: "button", "aria-label": `多買 1 ${seedUnitLabel(buySeed)}`, onClick: () => setBuyQty((q) => Math.min(9999, q + 1)), className: "flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface2)] text-lg font-black active:scale-95", children: "+" }), s.jsxs("span", { className: "ml-auto text-sm font-bold text-[var(--dim)]", children: ["每", seedUnitLabel(buySeed), " ", r.seedCost.toLocaleString(), " 金"] })] }), s.jsx("div", { className: "mt-2 flex flex-wrap gap-1.5", role: "group", "aria-label": "快速選數量", children: [1, 5, 10, 20, 50].map((q) => s.jsxs("button", { type: "button", "aria-pressed": buyQty === q, onClick: () => setBuyQty(q), className: `rounded-full px-3 py-1.5 text-sm font-black active:scale-95 ${buyQty === q ? "bg-[var(--accent)] text-white" : "bg-[var(--surface2)]"}`, children: [q, " ", seedUnitLabel(buySeed)] }, q)).concat(maxBuy > 50 ? [s.jsxs("button", { type: "button", "aria-pressed": buyQty === maxBuy, onClick: () => setBuyQty(Math.min(9999, maxBuy)), className: `rounded-full px-3 py-1.5 text-sm font-black active:scale-95 ${buyQty === maxBuy ? "bg-[var(--accent)] text-white" : "bg-[var(--surface2)]"}`, children: ["最多 ", maxBuy.toLocaleString(), " ", seedUnitLabel(buySeed)] }, "max")] : []) }), s.jsxs("div", { className: "mt-3 flex gap-2", children: [s.jsx("button", { type: "button", "aria-label": afford ? `買 ${buyQty} ${seedUnitLabel(buySeed)}${r.name}${seedKindLabel(buySeed)}，共 ${total} 金幣` : `金幣不夠，還差 ${total - e.coins} 金幣`, onClick: () => Lo(buySeed, buyQty), className: `min-w-0 flex-1 rounded-2xl px-3 py-3 text-base font-black text-white active:scale-[0.98] ${afford ? "bg-[var(--accent)]" : "bg-[#9aa88f]"}`, children: afford ? `買 ${buyQty} ${seedUnitLabel(buySeed)} · ${total.toLocaleString()} 金幣` : `金幣不夠，還差 ${(total - e.coins).toLocaleString()} 金幣` }), s.jsx("button", { type: "button", "aria-label": `直接購買十${seedUnitLabel(buySeed)}${r.name}${seedKindLabel(buySeed)}，共 ${(r.seedCost * 10).toLocaleString()} 金幣，買完自動關閉`, onClick: () => Lo(buySeed, 10), className: `shrink-0 rounded-2xl px-4 py-3 text-base font-black active:scale-[0.98] ${e.coins >= r.seedCost * 10 ? "bg-[var(--gold)] text-[#7a4a00]" : "bg-[#9aa88f] text-white"}`, children: `購買十${seedUnitLabel(buySeed)}` })] }), s.jsx("p", { className: "mt-2 text-center text-xs font-bold text-[var(--dim)]", children: isFruitSeed(buySeed) ? "快速數量是選株數；按右邊按鈕直接買十株。買完自動關閉，回田地頁的果園種下。" : isMushroomSeed(buySeed) ? "快速數量是選包數；按右邊「購買十包」直接買十包。買完自動關閉，回田地頁的地窖接種。" : "快速數量是選包數；按右邊「購買十包」直接買十包。買完會自動關閉視窗並換好這包種子，回田地用智能手滑動播種。" })] })] }) });
-  })(), m && s.jsx("div", { className: "fixed inset-0 z-50 flex items-end justify-center bg-black/50 px-3 pb-3 sm:items-center", role: "dialog", "aria-modal": "true", "aria-label": "選擇魚餌", children: s.jsxs("div", { className: "max-h-[80vh] w-full max-w-md overflow-y-auto rounded-2xl bg-[var(--surface)] p-4 shadow-xl", children: [s.jsxs("div", { className: "flex items-center gap-2", children: [s.jsx("h2", { className: "flex-1 font-display text-lg font-black", children: "換餌" }), s.jsx("button", { type: "button", "aria-label": "關閉換餌", onClick: () => v(false), className: "rounded-full bg-[var(--surface2)] px-3 py-1.5 text-sm font-black active:scale-95", children: "關閉" })] }), s.jsx("p", { className: "mt-1 text-sm text-[var(--dim)]", children: "只顯示有庫存的魚餌。不同魚喜歡不同種類的餌：蟲餌、蝦蟹餌、螺餌、特殊餌；魚餌也有等級解鎖，在野外探索取得。" }), s.jsxs("div", { className: "mt-3 grid grid-cols-3 gap-2", children: [s.jsxs("button", { type: "button", "aria-label": "不用魚餌，空鉤釣魚", "aria-pressed": U === "none", onClick: () => {
+    let r = Q[buySeed], locked = r.unlockLevel > skillLv(e, "farm"), owned = e.seeds[buySeed], total = r.seedCost * buyQty, afford = e.coins >= total, maxBuy = Math.max(0, Math.floor(e.coins / r.seedCost)), market = (e.market[buySeed] ?? 1) >= 1.18 ? "行情大漲" : (e.market[buySeed] ?? 1) <= 0.85 ? "行情低迷" : "行情平穩";
+    return s.jsx("div", { className: "fixed inset-0 z-50 flex items-end justify-center bg-black/50 px-3 pb-3 sm:items-center", role: "dialog", "aria-modal": "true", "aria-label": `購買${r.name}${seedKindLabel(buySeed)}`, onClick: () => setBuySeed(null), children: s.jsxs("div", { className: "max-h-[85vh] w-full max-w-md overflow-y-auto rounded-2xl bg-[var(--surface)] p-4 shadow-xl", onClick: (i) => i.stopPropagation(), children: [s.jsxs("div", { className: "flex items-start gap-3", children: [s.jsx("span", { className: `h-14 w-14 shrink-0 ${locked ? "grayscale" : ""}`, "aria-hidden": "true", children: s.jsx(Qt, { crop: buySeed, stage: "ready" }) }), s.jsxs("span", { className: "min-w-0 flex-1", children: [s.jsxs("span", { className: "flex flex-wrap items-center gap-1.5", children: [s.jsx("strong", { className: "font-display text-lg font-black leading-tight", children: r.name, }), s.jsx("span", { className: `rounded-full px-2 py-0.5 text-xs font-black ${isFlowerSeed(buySeed) ? "bg-[#f6d9e8] text-[#a03d6b]" : isFruitSeed(buySeed) ? "bg-[#fde8c8] text-[#8a5a12]" : isMushroomSeed(buySeed) ? "bg-[#e4ddf2] text-[#55448a]" : "bg-[#dcefd2] text-[#2f6b24]"}`, children: seedKindLabel(buySeed) })] }), s.jsx("span", { className: "mt-0.5 block text-sm text-[var(--dim)]", children: r.desc })] }), s.jsx("button", { type: "button", "aria-label": "關閉購買視窗", onClick: () => setBuySeed(null), className: "shrink-0 rounded-full bg-[var(--surface2)] px-3 py-1.5 text-sm font-black active:scale-95", children: "關閉" })] }), s.jsxs("div", { className: "mt-3 grid grid-cols-3 gap-1.5 text-center text-sm", children: [isFruitSeed(buySeed) ? ["第 3 天首採", "每 2 天再採 · 共 3 次"] : isMushroomSeed(buySeed) ? ["隔天出菇", "每 2 天一潮 · 共 3 潮"] : [`${r.growSec} 秒`, "成熟時間"], isMushroomSeed(buySeed) ? ["全年可養", "地窖恒溫恒濕"] : [`${Fn[r.favSeason]}天加成`, "喜好季節"], [`${r.sellPrice.toLocaleString()} 金`, "收穫售價／份"], [`熟練 ${fa(e.proficiency[buySeed])} 級`, "收越多星級越好"], [market, "今日行情"], [`經驗 +${r.exp}`, "收穫經驗"]].map(([v, label]) => s.jsxs("span", { className: "rounded-xl bg-[var(--surface2)]/70 px-1 py-1.5", children: [s.jsx("strong", { className: "block text-[15px] leading-tight", children: v }), s.jsx("span", { className: "block text-xs font-bold text-[var(--dim)]", children: label })] }, label)) }), s.jsxs("div", { className: "mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-[var(--surface2)]/60 px-3 py-2 text-sm font-black", children: [s.jsxs("span", { className: "flex items-center gap-1", children: [s.jsxs("svg", { viewBox: "0 0 24 24", className: "h-4 w-4 shrink-0", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", children: [s.jsx("path", { d: "M9 5V4a3 3 0 0 1 6 0v1" }), s.jsx("path", { d: "M5 21v-7a7 7 0 0 1 14 0v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1Z" }), s.jsx("path", { d: "M9 21v-4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4" })] }), "背包持有 ×", owned, " ", seedUnitLabel(buySeed)] }), s.jsxs("span", { className: "ml-auto flex items-center gap-1 tabular-nums", children: [s.jsx("span", { className: "flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[var(--gold)] text-[10px] font-black text-[#7a4a00]", "aria-hidden": "true", children: "金" }), e.coins.toLocaleString()] })] }), locked ? s.jsxs("p", { className: "mt-3 rounded-xl bg-[var(--surface2)]/60 px-3 py-3 text-center font-black text-[var(--dim)]", children: ["種田熟練 ", r.unlockLevel, " 級解鎖後才能購買（目前種田熟練 ", skillLv(e, "farm"), " 級）"] }) : s.jsxs("div", { children: [s.jsxs("div", { className: "mt-3 flex items-center gap-2", children: [s.jsx("span", { className: "font-black", children: "購買數量" }), s.jsx("button", { type: "button", "aria-label": `少買 1 ${seedUnitLabel(buySeed)}`, onClick: () => setBuyQty((q) => Math.max(1, q - 1)), className: "flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface2)] text-lg font-black active:scale-95", children: "−" }), s.jsx("input", { type: "number", inputMode: "numeric", min: 1, max: 9999, "aria-label": `購買數量（${seedUnitLabel(buySeed)}）`, value: buyQty, onChange: (i) => setBuyQty(Math.min(9999, Math.max(1, Math.floor(Number(i.target.value)) || 1))), className: "w-20 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-center font-black tabular-nums" }), s.jsx("button", { type: "button", "aria-label": `多買 1 ${seedUnitLabel(buySeed)}`, onClick: () => setBuyQty((q) => Math.min(9999, q + 1)), className: "flex h-9 w-9 items-center justify-center rounded-full bg-[var(--surface2)] text-lg font-black active:scale-95", children: "+" }), s.jsxs("span", { className: "ml-auto text-sm font-bold text-[var(--dim)]", children: ["每", seedUnitLabel(buySeed), " ", r.seedCost.toLocaleString(), " 金"] })] }), s.jsx("div", { className: "mt-2 flex flex-wrap gap-1.5", role: "group", "aria-label": "快速選數量", children: [1, 5, 10, 20, 50].map((q) => s.jsxs("button", { type: "button", "aria-pressed": buyQty === q, onClick: () => setBuyQty(q), className: `rounded-full px-3 py-1.5 text-sm font-black active:scale-95 ${buyQty === q ? "bg-[var(--accent)] text-white" : "bg-[var(--surface2)]"}`, children: [q, " ", seedUnitLabel(buySeed)] }, q)).concat(maxBuy > 50 ? [s.jsxs("button", { type: "button", "aria-pressed": buyQty === maxBuy, onClick: () => setBuyQty(Math.min(9999, maxBuy)), className: `rounded-full px-3 py-1.5 text-sm font-black active:scale-95 ${buyQty === maxBuy ? "bg-[var(--accent)] text-white" : "bg-[var(--surface2)]"}`, children: ["最多 ", maxBuy.toLocaleString(), " ", seedUnitLabel(buySeed)] }, "max")] : []) }), s.jsxs("div", { className: "mt-3 flex gap-2", children: [s.jsx("button", { type: "button", "aria-label": afford ? `買 ${buyQty} ${seedUnitLabel(buySeed)}${r.name}${seedKindLabel(buySeed)}，共 ${total} 金幣` : `金幣不夠，還差 ${total - e.coins} 金幣`, onClick: () => Lo(buySeed, buyQty), className: `min-w-0 flex-1 rounded-2xl px-3 py-3 text-base font-black text-white active:scale-[0.98] ${afford ? "bg-[var(--accent)]" : "bg-[#9aa88f]"}`, children: afford ? `買 ${buyQty} ${seedUnitLabel(buySeed)} · ${total.toLocaleString()} 金幣` : `金幣不夠，還差 ${(total - e.coins).toLocaleString()} 金幣` }), s.jsx("button", { type: "button", "aria-label": `直接購買十${seedUnitLabel(buySeed)}${r.name}${seedKindLabel(buySeed)}，共 ${(r.seedCost * 10).toLocaleString()} 金幣，買完自動關閉`, onClick: () => Lo(buySeed, 10), className: `shrink-0 rounded-2xl px-4 py-3 text-base font-black active:scale-[0.98] ${e.coins >= r.seedCost * 10 ? "bg-[var(--gold)] text-[#7a4a00]" : "bg-[#9aa88f] text-white"}`, children: `購買十${seedUnitLabel(buySeed)}` })] }), s.jsx("p", { className: "mt-2 text-center text-xs font-bold text-[var(--dim)]", children: isFruitSeed(buySeed) ? "快速數量是選株數；按右邊按鈕直接買十株。買完自動關閉，回田地頁的果園種下。" : isMushroomSeed(buySeed) ? "快速數量是選包數；按右邊「購買十包」直接買十包。買完自動關閉，回田地頁的地窖接種。" : "快速數量是選包數；按右邊「購買十包」直接買十包。買完會自動關閉視窗並換好這包種子，回田地用智能手滑動播種。" })] })] }) });
+  })(), m && s.jsx("div", { className: "fixed inset-0 z-50 flex items-end justify-center bg-black/50 px-3 pb-3 sm:items-center", role: "dialog", "aria-modal": "true", "aria-label": "選擇魚餌", children: s.jsxs("div", { className: "max-h-[80vh] w-full max-w-md overflow-y-auto rounded-2xl bg-[var(--surface)] p-4 shadow-xl", children: [s.jsxs("div", { className: "flex items-center gap-2", children: [s.jsx("h2", { className: "flex-1 font-display text-lg font-black", children: "換餌" }), s.jsx("button", { type: "button", "aria-label": "關閉換餌", onClick: () => v(false), className: "rounded-full bg-[var(--surface2)] px-3 py-1.5 text-sm font-black active:scale-95", children: "關閉" })] }), s.jsx("p", { className: "mt-1 text-sm text-[var(--dim)]", children: "只顯示有庫存的魚餌。不同魚喜歡不同種類的餌：蟲餌、蝦蟹餌、螺餌、特殊餌；魚餌隨探索熟練解鎖，在野外探索取得。" }), s.jsxs("div", { className: "mt-3 grid grid-cols-3 gap-2", children: [s.jsxs("button", { type: "button", "aria-label": "不用魚餌，空鉤釣魚", "aria-pressed": U === "none", onClick: () => {
     J("none"), v(false);
   }, className: `rounded-2xl px-2 py-2.5 text-center active:scale-95 ${U === "none" ? "bg-[#2e7fa8] text-white shadow" : "bg-[var(--surface2)]/70"}`, children: [s.jsx("span", { className: "mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-[var(--surface)] font-display text-base text-[var(--text)]", "aria-hidden": "true", children: "鉤" }), s.jsx("span", { className: "block text-sm font-black", children: "空鉤" }), s.jsx("span", { className: `block text-xs font-bold ${U === "none" ? "text-white/85" : "text-[var(--dim)]"}`, children: "很難釣到稀有魚" })] }), st.filter((i) => e.baits[i] > 0).map((i) => s.jsxs("button", { type: "button", "aria-label": `選${K[i].name}當魚餌，持有 ${e.baits[i]} 份，${ec[K[i].cat]}`, "aria-pressed": U === i, onClick: () => {
     J(i), v(false), D(`換好${K[i].name}了，拋竿吧`);
