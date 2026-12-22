@@ -267,6 +267,14 @@
       .cellar-cell.ready { box-shadow:0 0 0 3px #a9dd97,inset 0 -4px 0 rgba(0,0,0,.35); }
       .cellar-cell.spent { filter:grayscale(.6); opacity:.75; }
       .orchard-cell.locked { background:linear-gradient(145deg,#5d8a4e,#4a7040); color:rgba(255,255,255,.92); box-shadow:inset 0 -3px 0 rgba(0,0,0,.18); }
+      /* 手機版果園不顯示鎖頭空地、空格只留一格，格子不要被拉長 */
+      @media (max-width:39.99rem){
+        .orchard-cell.locked { display:none; }
+        .orchard-panel { flex:0 1 auto; }
+        .orchard-grid { flex:0 1 auto; grid-auto-rows:4.4rem; align-content:start; overflow-y:auto; }
+        .orchard-panel-many { flex:1; }
+        .orchard-panel-many .orchard-grid { flex:1; grid-auto-rows:minmax(0,1fr); overflow-y:hidden; }
+      }
       .cellar-cell.locked { background:linear-gradient(180deg,#3a2d24,#2b2019); color:rgba(247,234,210,.72); box-shadow:inset 0 -3px 0 rgba(0,0,0,.30); }
       .farm-cell-lock { width:1.05rem; height:1.05rem; flex:none; fill:currentColor; pointer-events:none; }
       .farm-cell-price { font-size:.64rem; font-weight:900; line-height:1.15; font-variant-numeric:tabular-nums; pointer-events:none; }
@@ -1095,7 +1103,6 @@ function doFarmHarvest(e, slot, kind) {
   if (kind === "cellar" && slot.spent) return null;
   let cropId = slot.crop, qty = farmHarvestYield(e, slot, kind);
   if (lc(e, qty)) return { full: true, crop: cropId };
-  e.energy -= 1;
   let variantBonus = slot.variant === "rainbow" ? 0.32 : slot.variant === "golden" ? 0.2 : slot.variant === "giant" ? 0.06 : 0;
   let bonus = fa(e.proficiency[cropId] || 0) * 0.05 + variantBonus + e.upgrades.luck * 0.015 + skillBonusLv(e, "farm") * 0.004;
   if (kind === "orchard" && Ke(cropId).favSeason === Yt(e.day)) bonus += 0.05;
@@ -2982,10 +2989,19 @@ function ZfarmZones({ game: e, tab, onTab, onSleep, pending }) {
 
 function Zorchard({ game: e, onCell, onHarvestAll, onGoShop }) {
   let [sel, setSel] = H.useState(null);
+  let [isMobile, setIsMobile] = H.useState(() => typeof window !== "undefined" && window.matchMedia("(max-width: 39.99rem)").matches);
+  H.useEffect(() => {
+    let mq = window.matchMedia("(max-width: 39.99rem)"), on = () => setIsMobile(mq.matches);
+    on();
+    if (mq.addEventListener) mq.addEventListener("change", on); else mq.addListener(on);
+    return () => { if (mq.removeEventListener) mq.removeEventListener("change", on); else mq.removeListener(on); };
+  }, []);
   let owned = fruitSeedIds.filter((id) => (e.seeds[id] || 0) > 0 && Q[id].unlockLevel <= skillLv(e, "farm"));
   let selected = owned.includes(sel) ? sel : owned[0] || null;
   let ready = orchardReadyCount(e), expected = orchardHarvestsThisSeason(e.day);
-  return s.jsxs("div", { className: "farm-panel orchard-panel", "aria-label": "果園", children: [
+  let orchardSlots = e.orchard || [], emptyCount = orchardSlots.filter((slot) => !slot.crop).length, firstEmptyIdx = orchardSlots.findIndex((slot) => !slot.crop);
+  let orchardCells = [...orchardSlots, ...Array.from({ length: Math.max(0, ORCHARD_MAX - orchardSize(e)) }, () => null)].map((slot, idx) => ({ slot, idx })).filter(({ slot, idx }) => !isMobile || (slot && (slot.crop || idx === firstEmptyIdx)));
+  return s.jsxs("div", { className: `farm-panel orchard-panel${isMobile && orchardCells.length > 24 ? " orchard-panel-many" : ""}`, "aria-label": "果園", children: [
     s.jsxs("div", { className: "farm-panel-head", children: [
       s.jsx("strong", { className: "font-display text-base text-white", children: `果園 ${orchardSize(e)}/${ORCHARD_MAX} 格` }),
       s.jsx("span", { className: "grow text-sm font-bold text-white/85", children: ready > 0 ? `${ready} 棵可採收` : `今天種下可採 ${expected} 次` }),
@@ -2994,7 +3010,7 @@ function Zorchard({ game: e, onCell, onHarvestAll, onGoShop }) {
         : s.jsx("button", { type: "button", className: "farm-mini-btn", onClick: onGoShop, children: "去買果樹苗" }),
       ready > 0 && s.jsx("button", { type: "button", className: "farm-mini-btn gold", onClick: () => onHarvestAll("orchard"), children: `一鍵採收 ${ready} 棵` })
     ] }),
-    s.jsx("div", { className: "farm-grid orchard-grid", role: "group", "aria-label": "果園格子，點空格種果樹，點成熟果樹採收，鎖頭格到增量擴建", children: [...(e.orchard || []), ...Array.from({ length: Math.max(0, ORCHARD_MAX - orchardSize(e)) }, () => null)].map((slot, idx) => {
+    s.jsx("div", { className: "farm-grid orchard-grid", role: "group", "aria-label": isMobile ? "果園格子，點空格種果樹，點成熟果樹採收，擴建到增量" : "果園格子，點空格種果樹，點成熟果樹採收，鎖頭格到增量擴建", children: orchardCells.map(({ slot, idx }) => {
       if (!slot) {
         let price = ac(e, "orchard");
         return s.jsxs("button", { type: "button", "aria-label": `果園第${idx + 1}格未開墾，擴建需要 ${price} 金幣`, onClick: () => onCell(idx, selected), className: "farm-cell orchard-cell locked", children: [
@@ -3004,10 +3020,11 @@ function Zorchard({ game: e, onCell, onHarvestAll, onGoShop }) {
       }
       let isReady = slot.crop && !slot.withered && slot.harvestsLeft > 0 && slot.readyDay <= e.day;
       let status = !slot.crop ? "空地" : slot.withered ? "枯萎 · 點清除" : isReady ? `可採收 · 剩${slot.harvestsLeft}次` : slot.readyDay === e.day + 1 ? `明天採 · 剩${slot.harvestsLeft}次` : `${slot.readyDay - e.day}天後採 · 剩${slot.harvestsLeft}次`;
-      let label = !slot.crop ? `果園第${idx + 1}格空地${selected ? `，點按種下${Q[selected].name}苗` : "，先去種子店買果樹苗"}` : slot.withered ? `${Q[slot.crop].name}樹已枯萎，點按清除` : isReady ? `${Q[slot.crop].name}樹可採收，還可採${slot.harvestsLeft}次，點按採收` : `${Q[slot.crop].name}樹生長中，${status}`;
+      let label = !slot.crop ? `果園空地${isMobile && emptyCount > 1 ? `共 ${emptyCount} 格，只顯示一格` : `第${idx + 1}格`}${selected ? `，點按種下${Q[selected].name}苗` : "，先去種子店買果樹苗"}` : slot.withered ? `${Q[slot.crop].name}樹已枯萎，點按清除` : isReady ? `${Q[slot.crop].name}樹可採收，還可採${slot.harvestsLeft}次，點按採收` : `${Q[slot.crop].name}樹生長中，${status}`;
       return s.jsxs("button", { type: "button", "aria-label": label, onClick: () => onCell(idx, selected), className: `farm-cell orchard-cell ${!slot.crop ? "empty" : ""} ${isReady ? "ready" : ""} ${slot.withered ? "withered" : ""}`, children: [
         slot.crop && slot.variant !== "normal" && s.jsx("span", { className: "farm-cell-badge", style: { background: pa[slot.variant].color }, "aria-hidden": "true", children: "✦" }),
         isReady && s.jsx("span", { className: "farm-cell-badge", style: { background: "var(--gold)", color: "#7a4a00", right: "auto", left: ".22rem" }, "aria-hidden": "true", children: "採" }),
+        !slot.crop && isMobile && emptyCount > 1 && s.jsx("span", { className: "farm-cell-badge", "aria-hidden": "true", children: `空×${emptyCount}` }),
         slot.crop
           ? s.jsx("span", { className: "farm-cell-icon", "aria-hidden": "true", children: s.jsx(Qt, { crop: slot.crop, stage: isReady ? "ready" : "growing" }) })
           : s.jsx("span", { className: "farm-cell-icon flex items-center justify-center text-2xl font-black", "aria-hidden": "true", children: "＋" }),
@@ -3015,7 +3032,7 @@ function Zorchard({ game: e, onCell, onHarvestAll, onGoShop }) {
         s.jsx("span", { className: "farm-cell-status", children: status })
       ] }, idx);
     }) }),
-    s.jsx("p", { className: "farm-note", children: `果樹種下後第 3 天首次採收，之後每 2 天再採一次，共 3 次，換季就枯萎。${yh(e.day) === 1 ? "今天是本季第 1 天，種下剛好採滿 3 次。" : expected < 3 ? `今天已是本季第 ${yh(e.day)} 天，現在種下這季只來得及採 ${expected} 次。` : "在喜好季節採收，產量與星級更好。"}種樹耗 2 體力、採收耗 1 體力。` })
+    s.jsx("p", { className: "farm-note", children: `果樹種下後第 3 天首次採收，之後每 2 天再採一次，共 3 次，換季就枯萎。${yh(e.day) === 1 ? "今天是本季第 1 天，種下剛好採滿 3 次。" : expected < 3 ? `今天已是本季第 ${yh(e.day)} 天，現在種下這季只來得及採 ${expected} 次。` : "在喜好季節採收，產量與星級更好。"}種樹耗 2 體力、採收不耗體力。` })
   ] });
 }
 function Zcellar({ game: e, onCell, onHarvestAll, onHumidity, onGoShop }) {
@@ -3479,8 +3496,6 @@ function _h() {
     let d = i.plots[r];
     if (!d || d.state !== "growing" || !d.crop || d.progress < 1)
       return null;
-    if (!p && i.energy < 1)
-      return D("體力不夠了，睡一覺明天再戰"), null;
     let { crop: x, variant: S } = d, M = 1;
     if (S === "twin" || S === "giant")
       M += 1;
@@ -3495,8 +3510,6 @@ function _h() {
         D(`倉庫滿了（${Il(i)}/${da(i)}），先去背包處理，或擴建倉庫`);
       return null;
     }
-    if (!p)
-      i.energy -= 1;
     let z = S === "rainbow" ? 0.32 : S === "golden" ? 0.2 : S === "giant" ? 0.06 : 0, E = gi(fa(i.proficiency[x]) * 0.05 + z + i.upgrades.luck * 0.015 + skillBonusLv(i, "farm") * 0.004 + (rareEvent(i)?.id === "rainbow" ? 0.03 : 0)), _ = zt(i.produce, x);
     _[E - 1] = (_[E - 1] ?? 0) + M, i.stats.harvested += M, i.proficiency[x] += 3 + (S !== "normal" ? 3 : 0), addSkill(i, "farm", skillGain(Q[x].unlockLevel, 4, 0.25));
     let G = od(i, x);
@@ -3790,7 +3803,6 @@ function _h() {
       return;
     }
     if (slot.crop && slot.harvestsLeft > 0 && slot.readyDay <= r.day) {
-      if (r.energy < 1) { D("體力不夠了，睡一覺明天再戰"); return; }
       let d = Se(r), target = kind === "orchard" ? d.orchard[idx] : d.cellarBeds[idx];
       let result = doFarmHarvest(d, target, kind);
       if (!result) return;
@@ -3829,7 +3841,6 @@ function _h() {
     let totalQty = 0, count = 0, levels = 0, stopped = "";
     for (let slot of slots) {
       if (!slot.crop || slot.withered || slot.spent || slot.harvestsLeft <= 0 || slot.readyDay > d.day) continue;
-      if (d.energy < 1) { stopped = "體力不夠，剩下的明天再採"; break; }
       let result = doFarmHarvest(d, slot, kind);
       if (!result) continue;
       if (result.full) { stopped = "倉庫滿了，先去背包處理"; break; }
@@ -4600,7 +4611,7 @@ let lootId = pickLoot(Zt, "fish", fev === "meteor"? 1.5: 1);
   }) })] }), ha === "tool" && s.jsx("div", { className: "space-y-4", children: ["axe", "pick", "rod", "pot"].map((i) => s.jsxs("div", { children: [s.jsxs("h3", { className: "mb-1.5 font-black", children: [Wt[i], "（0～", It, " 階）"] }), s.jsx("div", { className: "grid grid-cols-5 gap-2", children: Array.from({ length: It + 1 }, (r, p) => {
     let d = e.codexTools[i].includes(p);
     return s.jsxs("div", { className: `rounded-xl px-2 py-2 text-center ${d ? "bg-[var(--surface2)]/70" : "bg-[var(--surface2)]/40"}`, children: [s.jsx("span", { className: `mx-auto block h-11 w-11 ${d ? "" : "opacity-35 grayscale"}`, children: s.jsx(yo, { kind: i, tier: p }) }), s.jsxs("p", { className: "text-sm font-black", children: [p, " 階", Wt[i]] }), s.jsx("p", { className: "text-[11px] font-bold text-[var(--dim)]", children: p === 0 ? "起始工具" : i === "rod" ? "自選材料製作" : `${Jl[p]} 級可做` })] }, p);
-  }) })] }, i)) })] }), k === "story" && s.jsx(Zstory, { game: e, onClaim: claimStory }), k === "villagers" && s.jsx(Zvillagers, { game: e, onGift: giftVillager, onClaimFestival: claimFestival }), k === "skills" && s.jsx(Zskills, { game: e, onClaimMilestone: claimMilestone, onClaimBadge: claimBadge }), k === "quests" && s.jsxs("div", { children: [s.jsx("h2", { className: "font-display text-lg font-black", children: "首富之路" }), s.jsx("p", { className: "mb-3 text-sm text-[var(--dim)]", children: "一步一步，從一小塊田種到大地主。" }), lt ? s.jsxs("div", { className: "rounded-xl bg-[var(--surface2)]/70 px-3.5 py-3", children: [s.jsxs("p", { className: "text-xs font-black text-[var(--dim)]", children: ["目前目標 ", e.questIndex + 1, " / ", bo.length] }), s.jsx("p", { className: "mt-1 text-lg font-black", children: lt.text }), s.jsxs("p", { className: "mt-1 text-sm font-bold text-[var(--dim)]", children: ["進度 ", lt.progress(e), " · 獎勵 ", lt.reward.toLocaleString(), " 金幣 + 經驗 ", lt.exp] }), s.jsx("button", { type: "button", disabled: !tn, onClick: fb, className: "mt-2.5 rounded-full bg-[var(--gold)] px-5 py-2 font-black text-[#7a4a00] shadow active:scale-95 disabled:cursor-not-allowed disabled:opacity-45", children: tn ? "領取獎勵" : "還沒完成" })] }) : s.jsx("p", { className: "rounded-xl bg-[var(--surface2)]/70 px-3.5 py-4 text-center text-lg font-black", children: "全部目標完成，你就是鄉村首富！" }), s.jsx("ol", { className: "mt-3 space-y-1.5", children: bo.map((i, r) => s.jsxs("li", { className: `flex items-center gap-2 text-[15px] ${r < e.questIndex ? "text-[var(--dim)] line-through" : r === e.questIndex ? "font-black" : "text-[var(--dim)]"}`, children: [s.jsx("span", { "aria-hidden": "true", children: r < e.questIndex ? "✓" : r === e.questIndex ? "▸" : "·" }), s.jsx("span", { className: "flex-1", children: i.text }), s.jsxs("span", { className: "text-sm tabular-nums", children: [i.reward.toLocaleString(), " 金"] })] }, r)) })] }), k === "upgrade" && s.jsxs("div", { children: [s.jsx("h2", { className: "font-display text-lg font-black", children: "增量升級" }), s.jsx("p", { className: "mb-3 text-sm text-[var(--dim)]", children: "擴田、果園、地窖、倉庫與增量升級都在這裡，效果一直疊加。" }), s.jsxs("div", { className: "mb-3 rounded-2xl bg-[#5d9a47]/15 px-3.5 py-3", children: [s.jsxs("div", { className: "flex items-center gap-3", children: [s.jsxs("span", { className: "flex-1", children: [s.jsxs("strong", { className: "font-display text-base", children: ["擴充田地（", e.unlocked, "/", Vl, " 塊）"] }), s.jsx("span", { className: "block text-sm text-[var(--dim)]", children: "新田開墾好就直接鋤好，可以馬上種；越後面的地越貴" })] }), e.unlocked < Vl ? s.jsxs("button", { type: "button", "aria-label": `開墾一塊新田，${Wl(e)} 金幣`, onClick: ib, className: "shrink-0 rounded-full bg-[var(--soil)] px-4 py-2.5 font-black text-white active:scale-95", children: ["開墾 · ", Wl(e).toLocaleString(), " 金幣"] }) : s.jsx("span", { className: "shrink-0 font-black text-[var(--accent)]", children: "全部開滿" })] }), s.jsx("div", { className: "mt-2 h-2.5 overflow-hidden rounded-full bg-[var(--surface2)]", role: "progressbar", "aria-label": "田地開墾進度", "aria-valuenow": e.unlocked, "aria-valuemax": Vl, children: s.jsx("div", { className: "h-full rounded-full bg-[var(--accent)] transition-all", style: { width: `${e.unlocked / Vl * 100}%` } }) })] }), s.jsxs("div", { className: "mb-4 rounded-2xl bg-[var(--surface2)]/60 px-3.5 py-3", children: [s.jsxs("div", { className: "flex flex-wrap items-center gap-2", children: [s.jsxs("span", { className: "flex-1", children: [s.jsxs("strong", { className: "font-display text-base", children: ["倉庫容量 ", q.used, " / ", q.capacity] }), s.jsx("span", { className: "block text-sm text-[var(--dim)]", children: "下方的「倉庫擴建」用金幣加容量；也可以在這裡用木材、石材、釘子、螺絲擴大，每次 +150。" })] })] }), s.jsx("div", { className: "mt-2 h-2.5 overflow-hidden rounded-full bg-[var(--border)]/60", role: "progressbar", "aria-label": "倉庫使用量", "aria-valuenow": q.used, "aria-valuemax": q.capacity, children: s.jsx("div", { className: "h-full rounded-full bg-[var(--accent)] transition-all", style: { width: `${Math.min(100, q.used / q.capacity * 100)}%` } }) }), (() => {
+  }) })] }, i)) })] }), k === "story" && s.jsx(Zstory, { game: e, onClaim: claimStory }), k === "villagers" && s.jsx(Zvillagers, { game: e, onGift: giftVillager, onClaimFestival: claimFestival }), k === "skills" && s.jsx(Zskills, { game: e, onClaimMilestone: claimMilestone, onClaimBadge: claimBadge }), k === "quests" && s.jsxs("div", { children: [s.jsx("h2", { className: "font-display text-lg font-black", children: "首富之路" }), s.jsx("p", { className: "mb-3 text-sm text-[var(--dim)]", children: "一步一步，從一小塊田種到大地主。" }), lt ? s.jsxs("div", { className: "rounded-xl bg-[var(--surface2)]/70 px-3.5 py-3", children: [s.jsxs("p", { className: "text-xs font-black text-[var(--dim)]", children: ["目前目標 ", e.questIndex + 1, " / ", bo.length] }), s.jsx("p", { className: "mt-1 text-lg font-black", children: lt.text }), s.jsxs("p", { className: "mt-1 text-sm font-bold text-[var(--dim)]", children: ["進度 ", lt.progress(e), " · 獎勵 ", lt.reward.toLocaleString(), " 金幣 + 經驗 ", lt.exp] }), s.jsx("button", { type: "button", disabled: !tn, onClick: fb, className: "mt-2.5 rounded-full bg-[var(--gold)] px-5 py-2 font-black text-[#7a4a00] shadow active:scale-95 disabled:cursor-not-allowed disabled:opacity-45", children: tn ? "領取獎勵" : "還沒完成" })] }) : s.jsx("p", { className: "rounded-xl bg-[var(--surface2)]/70 px-3.5 py-4 text-center text-lg font-black", children: "全部目標完成，你就是鄉村首富！" }), s.jsx("ol", { className: "mt-3 space-y-1.5", children: bo.map((i, r) => s.jsxs("li", { className: `flex items-center gap-2 text-[15px] ${r < e.questIndex ? "text-[var(--dim)] line-through" : r === e.questIndex ? "font-black" : "text-[var(--dim)]"}`, children: [s.jsx("span", { "aria-hidden": "true", children: r < e.questIndex ? "✓" : r === e.questIndex ? "▸" : "·" }), s.jsx("span", { className: "flex-1", children: i.text }), s.jsxs("span", { className: "text-sm tabular-nums", children: [i.reward.toLocaleString(), " 金"] })] }, r)) })] }), k === "upgrade" && s.jsxs("div", { children: [s.jsxs("div", { className: "flex items-center gap-2", children: [s.jsx("h2", { className: "flex-1 font-display text-lg font-black", children: "增量升級" }), s.jsxs("span", { className: "flex items-center gap-1 rounded-full bg-[var(--surface2)] px-2.5 py-1 text-sm font-black tabular-nums", "aria-label": `金幣 ${e.coins}`, children: [s.jsx("span", { className: "flex h-5 w-5 items-center justify-center rounded-full bg-[var(--gold)] text-[11px] font-black text-[#7a4a00]", "aria-hidden": "true", children: "金" }), e.coins.toLocaleString()] })] }), s.jsx("p", { className: "mb-3 text-sm text-[var(--dim)]", children: "擴田、果園、地窖、倉庫與增量升級都在這裡，效果一直疊加。" }), s.jsxs("div", { className: "mb-3 rounded-2xl bg-[#5d9a47]/15 px-3.5 py-3", children: [s.jsxs("div", { className: "flex items-center gap-3", children: [s.jsxs("span", { className: "flex-1", children: [s.jsxs("strong", { className: "font-display text-base", children: ["擴充田地（", e.unlocked, "/", Vl, " 塊）"] }), s.jsx("span", { className: "block text-sm text-[var(--dim)]", children: "新田開墾好就直接鋤好，可以馬上種；越後面的地越貴" })] }), e.unlocked < Vl ? s.jsxs("button", { type: "button", "aria-label": `開墾一塊新田，${Wl(e)} 金幣`, onClick: ib, className: "shrink-0 rounded-full bg-[var(--soil)] px-4 py-2.5 font-black text-white active:scale-95", children: ["開墾 · ", Wl(e).toLocaleString(), " 金幣"] }) : s.jsx("span", { className: "shrink-0 font-black text-[var(--accent)]", children: "全部開滿" })] }), s.jsx("div", { className: "mt-2 h-2.5 overflow-hidden rounded-full bg-[var(--surface2)]", role: "progressbar", "aria-label": "田地開墾進度", "aria-valuenow": e.unlocked, "aria-valuemax": Vl, children: s.jsx("div", { className: "h-full rounded-full bg-[var(--accent)] transition-all", style: { width: `${e.unlocked / Vl * 100}%` } }) })] }), s.jsxs("div", { className: "mb-4 rounded-2xl bg-[var(--surface2)]/60 px-3.5 py-3", children: [s.jsxs("div", { className: "flex flex-wrap items-center gap-2", children: [s.jsxs("span", { className: "flex-1", children: [s.jsxs("strong", { className: "font-display text-base", children: ["倉庫容量 ", q.used, " / ", q.capacity] }), s.jsx("span", { className: "block text-sm text-[var(--dim)]", children: "下方的「倉庫擴建」用金幣加容量；也可以在這裡用木材、石材、釘子、螺絲擴大，每次 +150。" })] })] }), s.jsx("div", { className: "mt-2 h-2.5 overflow-hidden rounded-full bg-[var(--border)]/60", role: "progressbar", "aria-label": "倉庫使用量", "aria-valuenow": q.used, "aria-valuemax": q.capacity, children: s.jsx("div", { className: "h-full rounded-full bg-[var(--accent)] transition-all", style: { width: `${Math.min(100, q.used / q.capacity * 100)}%` } }) }), (() => {
     let i = gd(e), r = q.woodTotal >= i.wood && q.stoneTotal >= i.stone && e.misc.nail >= i.nail && e.misc.screw >= i.screw;
     return s.jsxs("div", { className: "mt-2.5 flex flex-wrap items-center gap-2", children: [s.jsxs("span", { className: "flex-1 text-sm font-bold", children: ["用材料擴大倉庫（+150）：需要木材（任意）", i.wood, "、石材（任意）", i.stone, "、釘子 ", i.nail, "、螺絲 ", i.screw, s.jsxs("span", { className: "block text-xs text-[var(--dim)]", children: ["你有木材 ", q.woodTotal, "、石材 ", q.stoneTotal, "、釘子 ", e.misc.nail, "、螺絲 ", e.misc.screw, "；會先用低階材料，耗 1 體力。釘子與螺絲在製作頁的材料加工製作。"] })] }), s.jsx("button", { type: "button", "aria-label": "用材料擴大倉庫，容量加 150", onClick: xb, className: `shrink-0 rounded-full px-4 py-2 text-sm font-black text-white active:scale-95 ${r ? "bg-[var(--soil)]" : "bg-[#9aa88f]"}`, children: "擴大倉庫" })] });
   })(), s.jsxs("p", { className: "mt-2 text-sm font-bold text-[var(--dim)]", children: ["目前工具：", ["axe", "pick", "rod", "pot"].map((i) => `${Ft(i, e.tools[i])}（威力 ${e.tools[i].power}）`).join(" · ")] }), s.jsxs("p", { className: "mt-1 text-sm font-bold text-[var(--dim)]", children: ["穀倉已擁有 ", e.animals.length, " 隻 / 最高可擁有 ", ma(e), " 隻；果園 ", orchardSize(e), "/", ORCHARD_MAX, " 格、地窖 ", cellarSize(e), "/", CELLAR_MAX, " 床，鎖頭格在增量一次開一格。下方的「穀倉擴建」「果園擴建」「地窖擴建」可以增加容量。"] })] }), s.jsx("h3", { className: "mb-1 font-display text-lg font-black", children: "農場增量升級" }), s.jsx("p", { className: "mb-3 text-sm text-[var(--dim)]", children: "可以一直升級，每升一級價格變貴，效果一直疊加。" }), s.jsx("ul", { className: "space-y-2.5", children: Cf.map((i) => {
